@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMER-OB-CRUSHER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Bebas+Neue&family=Manrope:wght@300;400;500;600;700;800&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* ============ ROOT VARIABLES ============ */
+:root{
+  --bg:#0a0e1a;
+  --bg-2:#131829;
+  --panel:rgba(20,28,48,0.85);
+  --panel-2:rgba(30,40,68,0.65);
+  --ink:#e8ecf5;
+  --muted:#8a96b3;
+  --fire-red:#ff3b3b;
+  --fire-orange:#ff7a18;
+  --fire-yellow:#ffd23f;
+  --ice-blue:#00d4ff;
+  --ice-deep:#0066ff;
+  --neon-purple:#b026ff;
+  --neon-green:#00ff88;
+  --correct:#00e676;
+  --wrong:#ff1744;
+  --gold:#ffd700;
+  --line:rgba(0,212,255,0.18);
+  --shadow:0 20px 50px -15px rgba(0,0,0,0.6);
+  --glow-red:0 0 20px rgba(255,59,59,0.5),0 0 40px rgba(255,122,24,0.3);
+  --glow-blue:0 0 20px rgba(0,212,255,0.5),0 0 40px rgba(0,102,255,0.3);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Manrope',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.6;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+::selection{background:var(--fire-orange);color:#fff}
+
+/* ============ ANIMATED BACKGROUND LAYERS ============ */
+#bgContainer{position:fixed;inset:0;z-index:-2;overflow:hidden}
+.bg-layer{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.bg-layer.active{opacity:1}
+
+.bg-aurora{background:linear-gradient(135deg,#0a0e1a,#131829)}
+.bg-aurora::before,.bg-aurora::after{
+  content:"";position:absolute;width:60vw;height:60vw;border-radius:50%;
+  filter:blur(80px);opacity:.5;animation:auroraFloat 18s ease-in-out infinite;
+}
+.bg-aurora::before{background:radial-gradient(circle,var(--fire-red),transparent 70%);top:-10%;left:-10%}
+.bg-aurora::after{background:radial-gradient(circle,var(--ice-blue),transparent 70%);bottom:-10%;right:-10%;animation-delay:-9s}
+@keyframes auroraFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(10vw,5vw) scale(1.2)}}
+
+.bg-particles{background:linear-gradient(180deg,#0a0e1a,#1a1030)}
+.bg-particles canvas{position:absolute;inset:0;width:100%;height:100%}
+
+.bg-grid{background:#0a0e1a;background-image:linear-gradient(rgba(0,212,255,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.08) 1px,transparent 1px);background-size:50px 50px;animation:gridMove 20s linear infinite}
+@keyframes gridMove{0%{background-position:0 0}100%{background-position:50px 50px}}
+
+.bg-neural{background:linear-gradient(135deg,#0d0a1a,#1a1228)}
+.bg-neural canvas{position:absolute;inset:0;width:100%;height:100%}
+
+.bg-stars{background:radial-gradient(ellipse at bottom,#1b1426 0%,#0a0e1a 100%)}
+.bg-stars canvas{position:absolute;inset:0;width:100%;height:100%}
+
+.bg-blobs{background:#0a0e1a}
+.bg-blobs::before,.bg-blobs::after,.bg-blobs span{
+  content:"";position:absolute;border-radius:50%;filter:blur(60px);opacity:.4;
+}
+.bg-blobs::before{width:300px;height:300px;background:var(--fire-red);top:20%;left:10%;animation:blobMove 12s ease-in-out infinite}
+.bg-blobs::after{width:350px;height:350px;background:var(--ice-blue);bottom:15%;right:10%;animation:blobMove 14s ease-in-out infinite reverse}
+@keyframes blobMove{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(50px,-30px) scale(1.1)}66%{transform:translate(-30px,40px) scale(0.9)}}
+
+.bg-rings{background:radial-gradient(circle at center,#1a1228,#0a0e1a)}
+.bg-rings::before,.bg-rings::after{
+  content:"";position:absolute;top:50%;left:50%;border:2px solid transparent;
+  border-radius:50%;transform:translate(-50%,-50%);
+}
+.bg-rings::before{width:600px;height:600px;border-top-color:var(--fire-red);border-right-color:var(--fire-orange);animation:ringSpin 10s linear infinite}
+.bg-rings::after{width:400px;height:400px;border-bottom-color:var(--ice-blue);border-left-color:var(--neon-purple);animation:ringSpin 8s linear infinite reverse}
+@keyframes ringSpin{0%{transform:translate(-50%,-50%) rotate(0)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
+
+.bg-fireflies{background:linear-gradient(180deg,#0a1a0e,#0a0e1a)}
+.bg-fireflies canvas{position:absolute;inset:0;width:100%;height:100%}
+
+.bg-matrix{background:#000}
+.bg-matrix canvas{position:absolute;inset:0;width:100%;height:100%}
+
+.bg-nebula{background:radial-gradient(ellipse at 30% 40%,rgba(176,38,255,0.3),transparent 50%),radial-gradient(ellipse at 70% 60%,rgba(0,212,255,0.25),transparent 50%),radial-gradient(ellipse at 50% 80%,rgba(255,122,24,0.2),transparent 50%),#0a0e1a;animation:nebulaShift 20s ease-in-out infinite}
+@keyframes nebulaShift{0%,100%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(60deg)}}
+
+/* ============ MODALS (TUTORIAL, CUSTOM, REVIEW) ============ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:900;
+  background:rgba(10,14,26,0.95);backdrop-filter:blur(12px);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:30px;overflow-y:auto;
+}
+.modal-overlay.show{display:flex}
+.modal-card{
+  max-width:600px;width:100%;margin:20px 0;padding:24px;
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);
+}
+.modal-card h3{
+  font-family:'Orbitron',sans-serif;font-size:18px;color:var(--ice-blue);
+  margin-bottom:12px;display:flex;align-items:center;gap:10px;
+}
+.modal-card p{font-size:14px;color:var(--ink);margin-bottom:10px}
+.modal-card .num{
+  display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--fire-red),var(--fire-orange));
+  color:#fff;font-weight:800;font-size:14px;
+}
+.tut-close,.modal-close{
+  position:fixed;top:20px;right:20px;z-index:901;
+  width:44px;height:44px;border-radius:50%;border:none;
+  background:var(--wrong);color:#fff;font-size:18px;cursor:pointer;
+  box-shadow:0 4px 15px rgba(255,23,68,0.4);
+}
+
+/* Custom Quiz Modal */
+.custom-options{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0;}
+.custom-btn{
+  padding:15px;border:1px solid var(--line);border-radius:12px;
+  background:var(--panel-2);color:var(--ink);font-size:16px;font-weight:600;
+  cursor:pointer;transition:all .25s;font-family:'Orbitron',sans-serif;
+}
+.custom-btn:hover{
+  background:linear-gradient(135deg,var(--ice-deep),var(--ice-blue));
+  border-color:transparent;color:#fff;transform:translateY(-2px);
+}
+.custom-btn.active{
+  background:linear-gradient(135deg,var(--fire-red),var(--fire-orange));
+  border-color:transparent;color:#fff;
+}
+
+/* Review Mode */
+#reviewScreen{padding:60px 20px 40px}
+.review-container{max-width:900px;margin:0 auto;width:100%}
+.review-title{
+  font-family:'Bebas Neue',sans-serif;font-size:48px;
+  background:linear-gradient(135deg,var(--gold),var(--fire-orange));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:30px;text-align:center;
+}
+.review-item{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:24px;margin-bottom:20px;box-shadow:var(--shadow);
+}
+.review-q-meta{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+.review-item h4{font-size:18px;color:var(--ink);margin-bottom:15px;line-height:1.5;}
+.review-opt{padding:8px 12px;margin-bottom:6px;border-radius:8px;border:1px solid var(--line);font-size:14px;}
+.review-opt.correct{background:rgba(0,230,118,0.15);border-color:var(--correct);color:var(--correct);font-weight:700;}
+.review-rat{margin-top:12px;padding:12px;background:rgba(0,212,255,0.05);border-left:3px solid var(--ice-blue);border-radius:0 8px 8px 0;font-size:13px;color:var(--muted);font-style:italic;}
+
+/* ============ MAIN APP ============ */
+#app{display:flex;min-height:100vh;flex-direction:column}
+
+/* ============ HEADER / TITLE ============ */
+header.app-header{
+  padding:30px 20px 20px;text-align:center;position:relative;
+}
+.title-block{
+  font-family:'Bebas Neue',sans-serif;
+  line-height:0.85;letter-spacing:0.08em;
+  display:inline-block;position:relative;
+}
+.title-row{display:flex;justify-content:center;gap:0.1em;flex-wrap:wrap}
+.title-letter{
+  display:inline-block;font-size:clamp(40px,9vw,80px);
+  background:linear-gradient(180deg,var(--fire-yellow),var(--fire-orange),var(--fire-red));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 15px rgba(255,122,24,0.5));
+  animation:letterFloat 3s ease-in-out infinite;
+  cursor:default;
+}
+.title-letter:nth-child(1){animation-delay:0s}
+.title-letter:nth-child(2){animation-delay:.15s}
+.title-letter:nth-child(3){animation-delay:.3s}
+.title-letter:nth-child(4){animation-delay:.45s}
+@keyframes letterFloat{
+  0%,100%{transform:translateY(0) rotate(0)}
+  50%{transform:translateY(-10px) rotate(-2deg)}
+}
+.title-row-2 .title-letter{
+  background:linear-gradient(180deg,var(--ice-blue),var(--ice-deep));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 15px rgba(0,212,255,0.5));
+  font-size:clamp(35px,7.5vw,68px);
+}
+.title-row-3 .title-letter{
+  background:linear-gradient(135deg,var(--neon-purple),var(--fire-red),var(--gold));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 20px rgba(176,38,255,0.5));
+  font-size:clamp(30px,6vw,52px);
+  font-style:italic;
+}
+.subtitle{
+  font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:.4em;
+  color:var(--muted);margin-top:10px;text-transform:uppercase;
+}
+.copyright{
+  position:absolute;bottom:-8px;right:15px;
+  font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:.15em;
+  color:var(--muted);opacity:.6;
+}
+
+/* ============ CONTROL PANEL ============ */
+.control-panel{
+  position:sticky;top:0;z-index:50;
+  background:rgba(10,14,26,0.92);backdrop-filter:blur(15px);
+  border-bottom:1px solid var(--line);
+  padding:10px 12px;
+  display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;
+}
+.ctrl-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel-2);color:var(--ink);
+  font-family:'Manrope',sans-serif;font-size:12px;font-weight:600;
+  cursor:pointer;transition:all .25s ease;white-space:nowrap;
+}
+.ctrl-btn i{font-size:13px}
+.ctrl-btn:hover{
+  background:linear-gradient(135deg,rgba(255,122,24,0.2),rgba(255,59,59,0.1));
+  border-color:var(--fire-orange);transform:translateY(-2px);
+  box-shadow:0 5px 15px rgba(255,122,24,0.2);
+}
+.ctrl-btn.active{
+  background:linear-gradient(135deg,var(--fire-red),var(--fire-orange));
+  border-color:transparent;color:#fff;
+  box-shadow:var(--glow-red);
+}
+.ctrl-btn.blue-active{
+  background:linear-gradient(135deg,var(--ice-deep),var(--ice-blue));
+  border-color:transparent;color:#fff;
+  box-shadow:var(--glow-blue);
+}
+
+/* ============ MAIN GRID ============ */
+.main-grid{
+  display:grid;grid-template-columns:280px 1fr;gap:16px;
+  padding:16px;max-width:1400px;margin:0 auto;width:100%;
+  flex:1;
+}
+@media(max-width:900px){
+  .main-grid{grid-template-columns:1fr}
+  .side-panel{order:2}
+}
+
+/* ============ SIDE PANEL ============ */
+.side-panel{display:flex;flex-direction:column;gap:14px}
+.side-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:18px;box-shadow:var(--shadow);
+}
+.side-card h4{
+  font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:.15em;
+  color:var(--ice-blue);text-transform:uppercase;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+
+/* ============ POMODORO ============ */
+.pomodoro-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pomodoro-ring{
+  position:relative;width:160px;height:160px;
+}
+.pomodoro-ring svg{transform:rotate(-90deg);width:100%;height:100%}
+.pomodoro-ring .ring-bg{fill:none;stroke:rgba(0,212,255,0.1);stroke-width:8}
+.pomodoro-ring .ring-fire{
+  fill:none;stroke-width:8;stroke-linecap:round;
+  stroke:url(#fireGrad);
+  filter:drop-shadow(0 0 8px rgba(255,122,24,0.6));
+  transition:stroke-dashoffset .5s ease;
+}
+.pomodoro-ring .ring-ice{
+  fill:none;stroke-width:4;stroke-linecap:round;
+  stroke:url(#iceGrad);
+  filter:drop-shadow(0 0 8px rgba(0,212,255,0.6));
+  transition:stroke-dashoffset .5s ease;
+}
+.pomodoro-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.pomodoro-time{
+  font-family:'Orbitron',sans-serif;font-size:28px;font-weight:700;
+  color:var(--fire-yellow);
+  text-shadow:0 0 15px rgba(255,210,63,0.5);
+}
+.pomodoro-label{
+  font-size:10px;letter-spacing:.2em;color:var(--muted);
+  text-transform:uppercase;margin-top:2px;
+}
+.pomodoro-controls{display:flex;gap:8px}
+.pomo-btn{
+  width:36px;height:36px;border-radius:50%;border:none;
+  background:var(--panel-2);color:var(--ink);cursor:pointer;
+  display:grid;place-items:center;transition:all .25s;
+  border:1px solid var(--line);
+}
+.pomo-btn:hover{background:var(--fire-orange);color:#fff;transform:scale(1.1)}
+.pomo-modes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.pomo-mode{
+  padding:5px 10px;border-radius:8px;border:1px solid var(--line);
+  background:transparent;color:var(--muted);font-size:11px;font-weight:600;
+  cursor:pointer;transition:all .2s;
+}
+.pomo-mode.active{
+  background:linear-gradient(135deg,var(--fire-red),var(--fire-orange));
+  color:#fff;border-color:transparent;
+}
+
+/* ============ STATS PANEL ============ */
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(0,212,255,0.08)}
+.stat-row:last-child{border-bottom:none}
+.stat-row .lbl{font-size:12px;color:var(--muted)}
+.stat-row .val{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:var(--fire-yellow)}
+
+/* ============ ACHIEVEMENTS ============ */
+.achv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.achv{
+  aspect-ratio:1;border-radius:12px;border:1px solid var(--line);
+  background:rgba(0,0,0,0.3);display:grid;place-items:center;
+  font-size:22px;color:rgba(255,255,255,0.15);
+  transition:all .3s ease;position:relative;cursor:help;
+}
+.achv.unlocked{
+  background:linear-gradient(135deg,rgba(255,215,0,0.2),rgba(255,122,24,0.15));
+  border-color:var(--gold);color:var(--gold);
+  box-shadow:0 0 15px rgba(255,215,0,0.3);
+  animation:achvPulse 2s ease-in-out infinite;
+}
+@keyframes achvPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.achv-tooltip{
+  position:absolute;bottom:105%;left:50%;transform:translateX(-50%);
+  background:var(--bg-2);color:var(--ink);padding:6px 10px;border-radius:8px;
+  font-size:10px;white-space:nowrap;opacity:0;pointer-events:none;
+  transition:opacity .2s;z-index:10;border:1px solid var(--line);
+}
+.achv:hover .achv-tooltip{opacity:1}
+
+/* ============ BG SELECTOR ============ */
+.bg-selector{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.bg-thumb{
+  aspect-ratio:1;border-radius:8px;border:2px solid transparent;
+  cursor:pointer;transition:all .2s;position:relative;overflow:hidden;
+}
+.bg-thumb:hover{transform:scale(1.1)}
+.bg-thumb.active{border-color:var(--fire-orange);box-shadow:var(--glow-red)}
+.bg-thumb span{
+  position:absolute;bottom:2px;left:0;right:0;text-align:center;
+  font-size:8px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.8);
+}
+
+/* ============ QUIZ AREA ============ */
+.quiz-area{display:flex;flex-direction:column;gap:14px}
+.quiz-meta{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  font-size:11px;font-family:'Orbitron',sans-serif;letter-spacing:.1em;
+}
+.meta-chip{
+  padding:5px 12px;border-radius:100px;font-weight:600;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.chip-cat{background:linear-gradient(135deg,var(--neon-purple),var(--fire-red));color:#fff}
+.chip-topic{background:rgba(0,212,255,0.15);color:var(--ice-blue);border:1px solid var(--line)}
+.chip-q{background:rgba(255,215,0,0.15);color:var(--gold);border:1px solid rgba(255,215,0,0.3)}
+
+.quiz-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  padding:28px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  transition:all .4s ease;
+}
+.quiz-card.correct-flash{
+  border-color:var(--correct);
+  box-shadow:0 0 30px rgba(0,230,118,0.4),var(--shadow);
+  animation:correctPulse .6s ease;
+}
+.quiz-card.wrong-flash{
+  border-color:var(--wrong);
+  box-shadow:0 0 30px rgba(255,23,68,0.4),var(--shadow);
+  animation:wrongShake .5s ease;
+}
+@keyframes correctPulse{0%{transform:scale(1)}50%{transform:scale(1.01)}100%{transform:scale(1)}}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+.q-number{
+  font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:.2em;
+  color:var(--fire-orange);margin-bottom:10px;
+}
+.q-text{
+  font-family:'Manrope',sans-serif;font-size:17px;font-weight:600;
+  line-height:1.55;color:var(--ink);margin-bottom:22px;
+}
+
+.options{display:flex;flex-direction:column;gap:10px}
+.option{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:14px 16px;border:1px solid var(--line);border-radius:12px;
+  background:rgba(0,0,0,0.2);cursor:pointer;transition:all .25s ease;
+  position:relative;
+}
+.option:hover{
+  background:rgba(0,212,255,0.08);border-color:var(--ice-blue);
+  transform:translateX(4px);
+}
+.option .opt-letter{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  display:grid;place-items:center;font-weight:700;font-size:13px;
+  background:var(--panel-2);color:var(--ice-blue);
+  border:1px solid var(--line);transition:all .25s;
+}
+.option .opt-text{flex:1;font-size:14px;line-height:1.5;padding-top:3px}
+.option.highlighted{
+  background:rgba(255,210,63,0.12);border-color:var(--gold);
+  box-shadow:0 0 12px rgba(255,210,63,0.2);
+}
+.option.highlighted .opt-letter{background:var(--gold);color:#000}
+.option.eliminated{
+  opacity:0.35;text-decoration:line-through;
+  background:rgba(255,23,68,0.08);border-color:rgba(255,23,68,0.3);
+  pointer-events:none;
+}
+.option.eliminated .opt-letter{background:var(--wrong);color:#fff;text-decoration:line-through}
+.option.correct{
+  background:rgba(0,230,118,0.15);border-color:var(--correct);
+  box-shadow:0 0 15px rgba(0,230,118,0.3);
+}
+.option.correct .opt-letter{background:var(--correct);color:#000}
+.option.wrong{
+  background:rgba(255,23,68,0.15);border-color:var(--wrong);
+}
+.option.wrong .opt-letter{background:var(--wrong);color:#fff}
+
+.option-actions{
+  display:flex;gap:6px;margin-left:auto;opacity:0;transition:opacity .2s;
+}
+.option:hover .option-actions{opacity:1}
+.opt-action{
+  width:26px;height:26px;border-radius:6px;border:none;
+  display:grid;place-items:center;font-size:11px;cursor:pointer;
+  background:transparent;color:var(--muted);
+}
+.opt-action.hi:hover{color:var(--gold);background:rgba(255,210,63,0.15)}
+.opt-action.el:hover{color:var(--wrong);background:rgba(255,23,68,0.15)}
+
+/* ============ RATIONALE ============ */
+.rationale-box{
+  margin-top:18px;padding:16px;border-radius:12px;
+  background:linear-gradient(135deg,rgba(0,212,255,0.08),rgba(176,38,255,0.05));
+  border:1px solid var(--line);border-left:4px solid var(--ice-blue);
+  display:none;
+}
+.rationale-box.show{display:block;animation:slideIn .4s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.rationale-box .rat-label{
+  font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:.15em;
+  color:var(--ice-blue);text-transform:uppercase;margin-bottom:8px;
+  display:flex;align-items:center;gap:8px;
+}
+.rationale-box .rat-text{
+  font-size:14px;line-height:1.65;color:var(--ink);
+  font-style:italic;
+}
+
+/* ============ FEEDBACK ============ */
+.feedback-bar{
+  margin-top:14px;padding:12px 16px;border-radius:10px;
+  font-size:14px;font-weight:600;display:none;align-items:center;gap:10px;
+}
+.feedback-bar.show{display:flex;animation:slideIn .3s ease}
+.feedback-bar.correct{background:rgba(0,230,118,0.15);color:var(--correct);border:1px solid var(--correct)}
+.feedback-bar.wrong{background:rgba(255,23,68,0.15);color:var(--wrong);border:1px solid var(--wrong)}
+
+/* ============ NAVIGATION ============ */
+.quiz-nav{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;flex-wrap:wrap;margin-top:6px;
+}
+.nav-btn{
+  padding:10px 20px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel-2);color:var(--ink);font-weight:600;font-size:13px;
+  cursor:pointer;transition:all .25s;display:inline-flex;align-items:center;gap:8px;
+}
+.nav-btn:hover:not(:disabled){
+  background:linear-gradient(135deg,var(--ice-deep),var(--ice-blue));
+  color:#fff;transform:translateY(-2px);box-shadow:var(--glow-blue);
+}
+.nav-btn:disabled{opacity:0.4;cursor:not-allowed}
+.nav-btn.end-btn{
+  background:linear-gradient(135deg,var(--fire-red),var(--fire-orange));
+  color:#fff;border-color:transparent;
+}
+.nav-btn.end-btn:hover{box-shadow:var(--glow-red)}
+.nav-progress{
+  flex:1;text-align:center;font-family:'Orbitron',sans-serif;
+  font-size:12px;color:var(--muted);letter-spacing:.1em;min-width:120px;
+}
+
+/* ============ TIME STRESS ============ */
+.stress-bar{
+  height:6px;border-radius:3px;background:rgba(0,212,255,0.1);
+  overflow:hidden;margin-bottom:8px;display:none;
+}
+.stress-bar.show{display:block}
+.stress-fill{
+  height:100%;width:100%;border-radius:3px;
+  background:linear-gradient(90deg,var(--correct),var(--gold),var(--fire-orange),var(--wrong));
+  transition:width 1s linear;
+}
+.stress-text{
+  text-align:center;font-family:'Orbitron',sans-serif;font-size:11px;
+  color:var(--fire-orange);letter-spacing:.15em;display:none;
+}
+.stress-text.show{display:block}
+
+/* ============ PROGRESS BAR ============ */
+.progress-bar{
+  height:4px;background:rgba(0,212,255,0.1);border-radius:2px;
+  overflow:hidden;margin-bottom:8px;
+}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,var(--fire-red),var(--fire-orange),var(--gold));
+  transition:width .4s ease;border-radius:2px;
+  box-shadow:0 0 10px rgba(255,122,24,0.5);
+}
+
+/* ============ CELEBRATION ============ */
+#celebration{
+  position:fixed;inset:0;z-index:800;pointer-events:none;
+  display:none;align-items:center;justify-content:center;
+}
+#celebration.show{display:flex}
+.celebration-msg{
+  font-family:'Bebas Neue',sans-serif;font-size:80px;
+  background:linear-gradient(135deg,var(--gold),var(--fire-orange),var(--fire-red));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 30px rgba(255,215,0,0.6));
+  animation:celebrate 1.5s ease;
+}
+@keyframes celebrate{
+  0%{transform:scale(0) rotate(-15deg);opacity:0}
+  50%{transform:scale(1.2) rotate(5deg);opacity:1}
+  100%{transform:scale(1) rotate(0);opacity:1}
+}
+.confetti{position:absolute;width:10px;height:10px;animation:confettiFall 3s linear forwards}
+@keyframes confettiFall{
+  0%{transform:translateY(-100vh) rotate(0);opacity:1}
+  100%{transform:translateY(100vh) rotate(720deg);opacity:0}
+}
+
+/* ============ RESULTS SCREEN ============ */
+#resultsScreen{
+  display:none;padding:40px 20px;max-width:700px;margin:0 auto;text-align:center;
+}
+#resultsScreen.show{display:block}
+.results-title{
+  font-family:'Bebas Neue',sans-serif;font-size:60px;
+  background:linear-gradient(135deg,var(--gold),var(--fire-orange));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:20px;
+}
+.results-score{
+  font-family:'Orbitron',sans-serif;font-size:48px;color:var(--ice-blue);
+  margin-bottom:10px;
+}
+.results-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:30px 0;
+}
+.r-stat{
+  padding:20px 10px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
+}
+.r-stat .num{font-family:'Orbitron',sans-serif;font-size:32px;font-weight:700}
+.r-stat .lbl{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+.r-stat.correct .num{color:var(--correct)}
+.r-stat.wrong .num{color:var(--wrong)}
+.r-stat.total .num{color:var(--gold)}
+
+/* ============ AUDIO VISUALIZER ============ */
+.audio-viz{
+  position:fixed;bottom:0;left:0;right:0;height:60px;z-index:40;
+  display:none;align-items:flex-end;justify-content:center;gap:3px;
+  padding:10px;pointer-events:none;
+}
+.audio-viz.show{display:flex}
+.viz-bar{
+  width:6px;background:linear-gradient(180deg,var(--fire-yellow),var(--fire-red));
+  border-radius:3px 3px 0 0;transition:height .1s ease;
+  box-shadow:0 0 8px rgba(255,122,24,0.4);
+}
+
+/* ============ TOAST ============ */
+#toast{
+  position:fixed;top:80px;left:50%;transform:translateX(-50%);
+  z-index:700;padding:12px 24px;border-radius:10px;
+  background:var(--panel);border:1px solid var(--line);color:var(--ink);
+  font-size:14px;font-weight:600;box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transition:all .3s ease;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(10px)}
+#toast.success{border-color:var(--correct);color:var(--correct)}
+#toast.error{border-color:var(--wrong);color:var(--wrong)}
+#toast.info{border-color:var(--ice-blue);color:var(--ice-blue)}
+
+/* ============ FOOTER ============ */
+footer{
+  padding:20px;text-align:center;
+  font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:.2em;
+  color:var(--muted);border-top:1px solid var(--line);
+}
+footer .heart{color:var(--fire-red);animation:heartbeat 1.5s ease-in-out infinite;display:inline-block}
+@keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+
+/* ============ FOCUS MODE ============ */
+body.focus-mode .side-panel{display:none}
+body.focus-mode .main-grid{grid-template-columns:1fr;max-width:800px}
+body.focus-mode .control-panel{opacity:0.3}
+body.focus-mode .control-panel:hover{opacity:1}
+
+/* ============ GAMING MODE ============ */
+body.gaming-mode .quiz-card{
+  border-color:var(--neon-purple);
+  box-shadow:0 0 20px rgba(176,38,255,0.3),var(--shadow);
+}
+body.gaming-mode .quiz-card.correct-flash{
+  box-shadow:0 0 40px rgba(0,230,118,0.6),0 0 60px rgba(0,255,136,0.3);
+}
+.gaming-hud{
+  position:fixed;top:70px;right:15px;z-index:45;
+  display:none;flex-direction:column;gap:6px;
+}
+body.gaming-mode .gaming-hud{display:flex}
+.hud-item{
+  padding:8px 14px;border-radius:10px;
+  background:var(--panel);border:1px solid var(--line);
+  font-family:'Orbitron',sans-serif;font-size:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.hud-item .ico{color:var(--fire-orange)}
+.hud-item .val{color:var(--gold);font-weight:700}
+.hud-streak .val{color:var(--fire-red)}
+.hud-combo .val{color:var(--neon-purple)}
+
+/* ============ MOBILE ============ */
+@media(max-width:600px){
+  header.app-header{padding:20px 10px 15px}
+  .quiz-card{padding:18px}
+  .q-text{font-size:15px}
+  .option{padding:12px}
+  .ctrl-btn{padding:6px 8px;font-size:11px}
+  .ctrl-btn span{display:none}
+  .ctrl-btn i{font-size:14px}
+  .results-title{font-size:40px}
+  .results-score{font-size:36px}
+  .results-stats{grid-template-columns:1fr}
+  .celebration-msg{font-size:50px}
+  .copyright{position:static;margin-top:8px}
+  .custom-options{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ BACKGROUND CONTAINER ============ -->
+<div id="bgContainer">
+  <div class="bg-layer bg-aurora active" data-bg="0"></div>
+  <div class="bg-layer bg-particles" data-bg="1"><canvas></canvas></div>
+  <div class="bg-layer bg-grid" data-bg="2"></div>
+  <div class="bg-layer bg-neural" data-bg="3"><canvas></canvas></div>
+  <div class="bg-layer bg-stars" data-bg="4"><canvas></canvas></div>
+  <div class="bg-layer bg-blobs" data-bg="5"></div>
+  <div class="bg-layer bg-rings" data-bg="6"></div>
+  <div class="bg-layer bg-fireflies" data-bg="7"><canvas></canvas></div>
+  <div class="bg-layer bg-matrix" data-bg="8"><canvas></canvas></div>
+  <div class="bg-layer bg-nebula" data-bg="9"></div>
+</div>
+
+<!-- ============ TUTORIAL MODAL ============ -->
+<div id="tutorial" class="modal-overlay">
+  <button class="tut-close" onclick="toggleTutorial()"><i class="fa-solid fa-xmark"></i></button>
+  <div class="modal-card">
+    <h3><span class="num">1</span> Welcome to AMER-OB-CRUSHER</h3>
+    <p>An advanced quiz platform with 279 MCQs covering maternal health, obstetrics, gynaecology, and postpartum care. Includes Part 1 (Original 110) and Part 2 (Extra OB Bank 169).</p>
+  </div>
+  <div class="modal-card">
+    <h3><span class="num">2</span> Quiz Modes</h3>
+    <p><strong>Full Quiz:</strong> Default mode with all 279 questions.</p>
+    <p><strong>Custom Quiz:</strong> Click "Custom" to choose exactly how many questions you want (10, 25, 50, 100, or All).</p>
+    <p><strong>Review Mode:</strong> Click "Review" to open a scrollable study sheet of all 279 questions, correct answers, and rationales.</p>
+  </div>
+  <div class="modal-card">
+    <h3><span class="num">3</span> Answer Controls</h3>
+    <p><strong>Click an option</strong> to select your answer and get immediate feedback.</p>
+    <p><strong>Hover over options</strong> to reveal Highlight (✨) and Eliminate (✗) buttons for critical thinking.</p>
+  </div>
+  <div class="modal-card">
+    <h3><span class="num">4</span> Special Modes</h3>
+    <p><strong>Focus Mode:</strong> Hides distractions, centers the quiz.</p>
+    <p><strong>Gaming Mode:</strong> Adds XP, streaks, combos, and achievements.</p>
+    <p><strong>Time Stress:</strong> Adds a countdown timer per question.</p>
+    <p><strong>Shuffle:</strong> Randomizes question and answer order.</p>
+    <p><strong>Retest:</strong> Review only incorrect answers at the end.</p>
+  </div>
+</div>
+
+<!-- ============ CUSTOM QUIZ MODAL ============ -->
+<div id="customModal" class="modal-overlay">
+  <button class="modal-close" onclick="closeCustomModal()"><i class="fa-solid fa-xmark"></i></button>
+  <div class="modal-card">
+    <h3><i class="fa-solid fa-sliders" style="color:var(--fire-orange)"></i> Custom Quiz Setup</h3>
+    <p>Select the number of questions for your quiz session. You can also choose to shuffle them.</p>
+    <div class="custom-options">
+      <button class="custom-btn" onclick="startCustomQuiz(10)">10 Questions</button>
+      <button class="custom-btn" onclick="startCustomQuiz(25)">25 Questions</button>
+      <button class="custom-btn" onclick="startCustomQuiz(50)">50 Questions</button>
+      <button class="custom-btn" onclick="startCustomQuiz(100)">100 Questions</button>
+      <button class="custom-btn" onclick="startCustomQuiz(169)">Part 2 Only (169)</button>
+      <button class="custom-btn" onclick="startCustomQuiz(110)">Part 1 Only (110)</button>
+    </div>
+    <div style="text-align:center;margin-top:10px">
+      <button class="custom-btn" style="width:100%;background:linear-gradient(135deg,var(--fire-red),var(--fire-orange));color:#fff;border:none}" onclick="startCustomQuiz(279)">All 279 Questions</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ REVIEW MODE ============ -->
+<div id="reviewScreen" class="modal-overlay">
+  <button class="modal-close" onclick="closeReviewMode()"><i class="fa-solid fa-xmark"></i></button>
+  <div class="review-container">
+    <h2 class="review-title">Review All MCQs</h2>
+    <div id="reviewContent"></div>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app">
+  
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="title-block">
+      <div class="title-row">
+        <span class="title-letter">A</span>
+        <span class="title-letter">M</span>
+        <span class="title-letter">E</span>
+        <span class="title-letter">R</span>
+      </div>
+      <div class="title-row title-row-2">
+        <span class="title-letter">O</span>
+        <span class="title-letter">B</span>
+        <span class="title-letter">G</span>
+      </div>
+      <div class="title-row title-row-3">
+        <span class="title-letter">c</span>
+        <span class="title-letter">R</span>
+        <span class="title-letter">u</span>
+        <span class="title-letter">S</span>
+        <span class="title-letter">h</span>
+        <span class="title-letter">E</span>
+        <span class="title-letter">r</span>
+      </div>
+    </div>
+    <div class="subtitle">Maternal Health · Obstetrics · Gynaecology Quiz Platform</div>
+    <div class="copyright">© AMER ALSHRIF 2026</div>
+  </header>
+
+  <!-- CONTROL PANEL -->
+  <div class="control-panel">
+    <button class="ctrl-btn" onclick="openCustomModal()" title="Custom Quiz"><i class="fa-solid fa-sliders"></i><span>Custom</span></button>
+    <button class="ctrl-btn" onclick="openReviewMode()" title="Review All"><i class="fa-solid fa-book-open"></i><span>Review</span></button>
+    <button class="ctrl-btn" onclick="toggleFullscreen()" title="Fullscreen"><i class="fa-solid fa-expand"></i><span>Fullscreen</span></button>
+    <button class="ctrl-btn" onclick="toggleFocus()" title="Focus Mode"><i class="fa-solid fa-bullseye"></i><span>Focus</span></button>
+    <button class="ctrl-btn" onclick="shuffleQuestions()" title="Shuffle"><i class="fa-solid fa-shuffle"></i><span>Shuffle</span></button>
+    <button class="ctrl-btn" onclick="toggleTimeStress()" title="Time Stress"><i class="fa-solid fa-stopwatch"></i><span>Stress</span></button>
+    <button class="ctrl-btn" onclick="toggleGaming()" title="Gaming Mode"><i class="fa-solid fa-gamepad"></i><span>Gaming</span></button>
+    <button class="ctrl-btn" onclick="toggleAudio()" title="Audio Effects"><i class="fa-solid fa-volume-high"></i><span>Audio</span></button>
+    <button class="ctrl-btn" onclick="toggleVisual()" title="Visual Effects"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Visual</span></button>
+    <button class="ctrl-btn" onclick="toggleTutorial()" title="Tutorial"><i class="fa-solid fa-graduation-cap"></i><span>Tutorial</span></button>
+    <button class="ctrl-btn" onclick="resetQuiz()" title="Clear/Reset"><i class="fa-solid fa-rotate-left"></i><span>Reset</span></button>
+    <button class="ctrl-btn end-btn" onclick="endQuiz()" title="End"><i class="fa-solid fa-flag-checkered"></i><span>End</span></button>
+  </div>
+
+  <!-- GAMING HUD -->
+  <div class="gaming-hud">
+    <div class="hud-item hud-xp"><i class="fa-solid fa-star ico"></i> XP <span class="val" id="hudXP">0</span></div>
+    <div class="hud-item hud-streak"><i class="fa-solid fa-fire ico"></i> Streak <span class="val" id="hudStreak">0</span></div>
+    <div class="hud-item hud-combo"><i class="fa-solid fa-bolt ico"></i> Combo <span class="val" id="hudCombo">x1</span></div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+    
+    <!-- SIDE PANEL -->
+    <aside class="side-panel">
+      
+      <!-- POMODORO -->
+      <div class="side-card">
+        <h4><i class="fa-solid fa-clock"></i> Pomodoro Timer</h4>
+        <div class="pomodoro-wrap">
+          <div class="pomodoro-ring">
+            <svg viewBox="0 0 200 200">
+              <defs>
+                <linearGradient id="fireGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffd23f"/>
+                  <stop offset="50%" stop-color="#ff7a18"/>
+                  <stop offset="100%" stop-color="#ff3b3b"/>
+                </linearGradient>
+                <linearGradient id="iceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#00d4ff"/>
+                  <stop offset="100%" stop-color="#0066ff"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="100" cy="100" r="88"/>
+              <circle class="ring-fire" id="ringFire" cx="100" cy="100" r="88"
+                stroke-dasharray="552.9" stroke-dashoffset="0"/>
+              <circle class="ring-ice" id="ringIce" cx="100" cy="100" r="76"
+                stroke-dasharray="477.5" stroke-dashoffset="477.5"/>
+            </svg>
+            <div class="pomodoro-center">
+              <div class="pomodoro-time" id="pomoTime">25:00</div>
+              <div class="pomodoro-label" id="pomoLabel">FOCUS</div>
+            </div>
+          </div>
+          <div class="pomodoro-controls">
+            <button class="pomo-btn" onclick="pomoStart()" title="Start"><i class="fa-solid fa-play"></i></button>
+            <button class="pomo-btn" onclick="pomoPause()" title="Pause"><i class="fa-solid fa-pause"></i></button>
+            <button class="pomo-btn" onclick="pomoReset()" title="Reset"><i class="fa-solid fa-rotate"></i></button>
+          </div>
+          <div class="pomo-modes">
+            <button class="pomo-mode active" onclick="pomoSetMode('focus',25,'FOCUS')">Focus</button>
+            <button class="pomo-mode" onclick="pomoSetMode('short',5,'SHORT BREAK')">Short</button>
+            <button class="pomo-mode" onclick="pomoSetMode('long',15,'LONG BREAK')">Long</button>
+            <button class="pomo-mode" onclick="pomoSetMode('custom',45,'DEEP FOCUS')">Deep</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="side-card">
+        <h4><i class="fa-solid fa-chart-line"></i> Progress</h4>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="stat-row"><span class="lbl">Total Questions</span><span class="val" id="statTotal">279</span></div>
+        <div class="stat-row"><span class="lbl">Answered</span><span class="val" id="statAnswered">0/279</span></div>
+        <div class="stat-row"><span class="lbl">Correct</span><span class="val" id="statCorrect" style="color:var(--correct)">0</span></div>
+        <div class="stat-row"><span class="lbl">Wrong</span><span class="val" id="statWrong" style="color:var(--wrong)">0</span></div>
+        <div class="stat-row"><span class="lbl">Accuracy</span><span class="val" id="statAcc">0%</span></div>
+      </div>
+
+      <!-- ACHIEVEMENTS -->
+      <div class="side-card">
+        <h4><i class="fa-solid fa-trophy"></i> Achievements</h4>
+        <div class="achv-grid" id="achvGrid"></div>
+      </div>
+
+      <!-- BACKGROUND SELECTOR -->
+      <div class="side-card">
+        <h4><i class="fa-solid fa-images"></i> Backgrounds</h4>
+        <div class="bg-selector" id="bgSelector"></div>
+      </div>
+
+    </aside>
+
+    <!-- QUIZ AREA -->
+    <div class="quiz-area">
+      
+      <!-- TIME STRESS -->
+      <div class="stress-bar" id="stressBar">
+        <div class="stress-fill" id="stressFill"></div>
+      </div>
+      <div class="stress-text" id="stressText"></div>
+
+      <!-- QUIZ CARD -->
+      <div class="quiz-card" id="quizCard">
+        <div class="quiz-meta" id="quizMeta"></div>
+        <div class="q-number" id="qNumber"></div>
+        <div class="q-text" id="qText"></div>
+        <div class="options" id="options"></div>
+        <div class="rationale-box" id="rationaleBox">
+          <div class="rat-label"><i class="fa-solid fa-lightbulb"></i> Rationale (Full Text)</div>
+          <div class="rat-text" id="ratText"></div>
+        </div>
+        <div class="feedback-bar" id="feedbackBar"></div>
+      </div>
+
+      <!-- NAVIGATION -->
+      <div class="quiz-nav">
+        <button class="nav-btn" id="prevBtn" onclick="prevQuestion()"><i class="fa-solid fa-chevron-left"></i> Previous</button>
+        <div class="nav-progress" id="navProgress">Question 1 of 279</div>
+        <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">Next <i class="fa-solid fa-chevron-right"></i></button>
+        <button class="nav-btn end-btn" onclick="endQuiz()"><i class="fa-solid fa-flag-checkered"></i> End</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="resultsScreen">
+    <div class="results-title" id="resultsTitle">Quiz Complete!</div>
+    <div class="results-score" id="resultsScore">0/279</div>
+    <div style="color:var(--muted);font-size:14px" id="resultsMsg"></div>
+    <div class="results-stats">
+      <div class="r-stat correct"><div class="num" id="resCorrect">0</div><div class="lbl">Correct</div></div>
+      <div class="r-stat wrong"><div class="num" id="resWrong">0</div><div class="lbl">Wrong</div></div>
+      <div class="r-stat total"><div class="num" id="resAcc">0%</div><div class="lbl">Accuracy</div></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+      <button class="nav-btn" onclick="retestWrong()"><i class="fa-solid fa-rotate-right"></i> Retest Wrong Answers</button>
+      <button class="nav-btn" onclick="resetQuiz()"><i class="fa-solid fa-redo"></i> Restart Full Quiz</button>
+      <button class="nav-btn end-btn" onclick="toggleTutorial()"><i class="fa-solid fa-book"></i> Review Tutorials</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    © AMER ALSHRIF 2026 · AMER-OB-CRUSHER · ALL RIGHTS RESERVED · MADE WITH <span class="heart"><i class="fa-solid fa-heart"></i></span>
+  </footer>
+
+</div>
+
+<!-- CELEBRATION -->
+<div id="celebration">
+  <div class="celebration-msg" id="celebrationMsg">CORRECT!</div>
+</div>
+
+<!-- AUDIO VISUALIZER -->
+<div class="audio-viz" id="audioViz"></div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ============ 279 MCQs DATA ============
+const QUESTIONS = [
+  // PART 1: ORIGINAL 110 MCQs
+  {id:1,cat:"Part 1",topic:"Classification of Heart Disease",q:"Which type of heart disease is now the most common form in pregnant women?",opts:["Acquired heart disease","Congenital heart disease","Rheumatic heart disease","Ischemic heart disease"],ans:1,rat:"Congenital Heart Disease (CHD): Present at birth; now the most common form as more women with CHD reaching reproductive age."},
+  {id:2,cat:"Part 1",topic:"Rheumatic Heart Disease",q:"What is the underlying cause of rheumatic heart disease?",opts:["Viral infection","Staphylococcal infection","Streptococcal pharyngitis","Autoimmune disorder"],ans:2,rat:"as a complication of streptococcal pharyngitis ('strep throat.')"},
+  {id:3,cat:"Part 1",topic:"Rheumatic Heart Disease",q:"Which heart valve is most commonly affected by rheumatic heart disease?",opts:["Aortic valve","Pulmonary valve","Mitral valve","Tricuspid valve"],ans:2,rat:"Mitral Valve Stenosis: Most common site (blood flow from the left atrium to the left ventricle)"},
+  {id:4,cat:"Part 1",topic:"Signs of Heart Failure",q:"Which of the following is a sign of heart failure in pregnancy?",opts:["Bradycardia","Persistent crackles at lung bases","Hypertension only","Increased urine output"],ans:1,rat:"Persistent crackles at the lung bases, dyspnea on exertion, nocturnal cough, hemoptysis, progressive edema, and tachycardia, weakness, chest pain, and palpitations."},
+  {id:5,cat:"Part 1",topic:"NYHA Classification",q:"NYHA Class I heart disease means the patient is:",opts:["Markedly limited","Unable to perform any activity","Uncompromised with no limitation","Slightly compromised"],ans:2,rat:"Class I—Uncompromised. No limitation of physical activity. Asymptomatic with ordinary activity."},
+  {id:6,cat:"Part 1",topic:"NYHA Classification",q:"A patient comfortable at rest but ordinary activity causes fatigue and dyspnea is NYHA Class:",opts:["I","II","III","IV"],ans:1,rat:"Class II—Slightly compromised, requiring slight limitation of physical activity. Comfortable at rest, but ordinary physical activity causes fatigue, dyspnea, palpitations, or anginal pain."},
+  {id:7,cat:"Part 1",topic:"NYHA Classification",q:"NYHA Class III is characterized by:",opts:["No limitation","Slight limitation","Marked limitation of physical activity","Symptoms at rest only"],ans:2,rat:"Class III—Marked limitation of physical activity. Comfortable at rest, but less than ordinary activity causes excessive fatigue, palpitation, dyspnea, or anginal pain. Markedly compromised."},
+  {id:8,cat:"Part 1",topic:"NYHA Classification",q:"A patient with symptoms of cardiac insufficiency even at rest is NYHA Class:",opts:["I","II","III","IV"],ans:3,rat:"Class IV—Inability to perform any physical activity without discomfort. Symptoms of cardiac insufficiency even at rest."},
+  {id:9,cat:"Part 1",topic:"NYHA Limitations",q:"What is the major limitation of the NYHA classification system in pregnancy?",opts:["It is too complex to use","It cannot predict the risk of adverse outcomes during pregnancy","It requires laboratory tests","It is only for non-pregnant women"],ans:1,rat:"The NYHA system cannot predict the risk of adverse outcomes during pregnancy."},
+  {id:10,cat:"Part 1",topic:"Drug Therapy - Anticoagulants",q:"Why is heparin preferred over warfarin in pregnancy?",opts:["It is cheaper","It does not cross the placenta","It is more effective","It requires no monitoring"],ans:1,rat:"Does not cross the placenta; effective alternative for warfarin"},
+  {id:11,cat:"Part 1",topic:"Drug Therapy - Anticoagulants",q:"When should heparin be resumed after vaginal birth?",opts:["Immediately","6 hours","12 hours","24 hours"],ans:1,rat:"Withheld during labor; resumed 6 hours after vaginal birth and 6-12 hours after cesarean"},
+  {id:12,cat:"Part 1",topic:"Circulatory Overload",q:"Which is a sign of circulatory overload/cardiac decompensation?",opts:["Slow pulse","Bounding pulse","Hypotension","Dry lungs"],ans:1,rat:"Monitor for bounding pulse, distended neck and peripheral veins, and moist crackles in the lung"},
+
+  {id:13,cat:"Part 1",topic:"Maternal Risks",q:"Which is a maternal risk factor associated with iron-deficiency anemia?",opts:["Postterm delivery","Preterm delivery","Gestational diabetes","Hypertension"],ans:1,rat:"Maternal: Preterm delivery, perinatal mortality, postpartum depression, increased risk of hemorrhage, and infection."},
+  {id:14,cat:"Part 1",topic:"Goals of Treatment",q:"Which is NOT a goal of treatment for iron-deficiency anemia?",opts:["Eliminate symptoms","Correct the iron deficiency","Replenish iron stores","Increase fetal weight"],ans:3,rat:"Goals of Treatment: Eliminate symptoms. Correct the iron deficiency. Replenish iron stores"},
+  {id:15,cat:"Part 1",topic:"Hemoglobin Monitoring",q:"Hemoglobin should be estimated at all of the following times EXCEPT:",opts:["First antenatal visit","30th week","36th week","20th week"],ans:3,rat:"Hemoglobin level should be estimated at the first antenatal visit, at the 30th week and finally at the 36th week"},
+  {id:16,cat:"Part 1",topic:"Iron Supplementation",q:"What is the recommended starting low dose of iron supplementation?",opts:["10 mg/day","20 mg/day","30 mg/day","60 mg/day"],ans:2,rat:"Start with a low dose of 30 mg/day."},
+  {id:17,cat:"Part 1",topic:"Iron Absorption",q:"What should be taken with iron to promote absorption?",opts:["Milk","Tea","Vitamin C (orange juice)","Coffee"],ans:2,rat:"Encourage intake with vitamin C-containing fluids (e.g., orange juice) to promote absorption."},
+  {id:18,cat:"Part 1",topic:"Iron Absorption",q:"What should be avoided when taking iron supplements?",opts:["Orange juice","Milk","Water","Vitamin C"],ans:1,rat:"Milk can inhibit iron absorption; avoid taking iron supplements with milk."},
+  {id:19,cat:"Part 1",topic:"Iron Absorption",q:"Tea should be avoided within how long of taking iron tablets?",opts:["30 minutes","1 hour","2 hours","3 hours"],ans:1,rat:"Tea should be avoided within 1 hour of taking iron tablets."},
+  {id:20,cat:"Part 1",topic:"Parenteral Therapy",q:"Which is an indication for parenteral iron therapy?",opts:["Mild anemia in first trimester","Contraindications of oral therapy","Patient prefers injections","Routine supplementation"],ans:1,rat:"Indications of parenteral therapy: Contraindications of oral therapy. The patient is not cooperative to take oral iron. Cases are seen for the first time during the last 8–10 weeks with severe anemia."},
+  {id:21,cat:"Part 1",topic:"Parenteral Therapy",q:"What is the expected rise in hemoglobin after parenteral iron therapy?",opts:["0.1-0.3 g/100 ml/week","0.7 to 1 g/100 ml/week","2-3 g/100 ml/week","5 g/100 ml/week"],ans:1,rat:"The expected rise in hemoglobin concentration after parenteral therapy is 0.7 to 1 g/100 ml/week."},
+  {id:22,cat:"Part 1",topic:"Blood Transfusion",q:"Blood transfusion is indicated in pregnancy when hemoglobin is:",opts:["Less than 10 g/dl","Less than 9 g/dl","Less than 7 g/dl","Less than 5 g/dl"],ans:2,rat:"Patient with severe anemia (Less than 7g/dl) seen in later months of pregnancy (beyond 36 weeks)"},
+
+  {id:23,cat:"Part 1",topic:"Overview",q:"How many stages of labour are there?",opts:["Two","Three","Four","Five"],ans:1,rat:"Labour: Three stages (1st, 2nd, and 3rd)"},
+  {id:24,cat:"Part 1",topic:"First Stage",q:"The first stage of labour is recognized by onset of:",opts:["Regular uterine contraction, effacement, and at least 4 cm dilation","Pushing urge","Delivery of baby","Placental separation"],ans:0,rat:"The first stage of labor is usually recognized by the onset of regular uterine contraction, an accompanying effacement, and at least 4 cm of dilatation of the cervix, and finally culminating in full dilatation of the cervix."},
+  {id:25,cat:"Part 1",topic:"Phases of Labour",q:"Which is NOT a phase of the first stage of labour?",opts:["Latent phase","Active phase","Transitional phase","Expulsive phase"],ans:3,rat:"Phases of Labor: Latent Phase, Active phase, Transitional Phase"},
+  {id:26,cat:"Part 1",topic:"Latent Phase",q:"The latent phase for primigravida lasts approximately:",opts:["1-2 hours","3-5 hours","6-8 hours","10-12 hours"],ans:2,rat:"latent phase: (6-8 hours for primi) (cervical dilatation The cervical canal shortens from 3 cm long to <0.5 cm in length during this time."},
+  {id:27,cat:"Part 1",topic:"Active Phase",q:"The active phase begins when the cervix is at least:",opts:["2 cm dilated","4 cm dilated","6 cm dilated","8 cm dilated"],ans:1,rat:"This begins when the cervix is at least 4 cm dilated and, in the presence of rhythmic contractions, progressively dilates to 10 cm or full dilatation."},
+  {id:28,cat:"Part 1",topic:"Transitional Phase",q:"The transitional phase begins at approximately:",opts:["4 cm dilation","6 cm dilation","8 cm dilation","10 cm dilation"],ans:2,rat:"The transitional phase of the first stage of labour is from when the cervix is around 8 cm dilated until it is fully dilated or until expulsive contractions associated with the second stage of labour are felt by the woman."},
+  {id:29,cat:"Part 1",topic:"Active Phase Duration",q:"The active phase is expected to be completed within:",opts:["1-3 hours","3-6 hours","6-12 hours","12-24 hours"],ans:2,rat:"it is common to expect the active phase to be completed within 6–12 hours"},
+  {id:30,cat:"Part 1",topic:"Cervical Dilatation Rate",q:"Normal cervical dilatation rate in active labor is:",opts:["0.1-0.3 cm per hour","0.5-1 cm per hour","2-3 cm per hour","4-5 cm per hour"],ans:1,rat:"Cervical dilatation 0.5-1cm per hour, probably"},
+  {id:31,cat:"Part 1",topic:"Full Dilatation",q:"Full dilatation at term equates to approximately:",opts:["8 cm","9 cm","10 cm","12 cm"],ans:2,rat:"Dilatation is assessed in centimetres and full dilatation at term equates to about 10 cm. However, acknowledging that all women are different sizes and shapes means that full cervical dilatation may be between 9 and 11 cm in individual women."},
+  {id:32,cat:"Part 1",topic:"Effacement",q:"Effacement refers to:",opts:["Dilation of the cervix","Inclusion of the cervical canal into the lower uterine segment","Descent of the fetus","Rupture of membranes"],ans:1,rat:"Effacement refers to the inclusion (taking up) of the cervical canal into the lower uterine segment. It is believed that this process takes place from above downward, meaning that the muscle fibers."},
+  {id:33,cat:"Part 1",topic:"Fundal Dominance",q:"In fundal dominance, each uterine contraction:",opts:["Begins in the cervix","Commences in the fundus near one of the cornua","Is equal throughout the uterus","Begins in the lower segment"],ans:1,rat:"Each uterine contraction commences in the fundus near one of the cornua and spreads across and downwards. The contraction lasts longest in the fundus, where it is also most intense."},
+  {id:34,cat:"Part 1",topic:"Uterine Contractions",q:"By the end of the first stage, contractions may occur at:",opts:["10-15 minute intervals","5-7 minute intervals","2-3 minute intervals","30 second intervals"],ans:2,rat:"By the end of the first stage, the contractions may occur at 2–3 minute intervals, last for 50–60 seconds and are very powerful."},
+  {id:35,cat:"Part 1",topic:"Uterine Contractions",q:"Before labour becomes established, contractions may occur every:",opts:["2-3 minutes","5-7 minutes","10-12 minutes","15-20 minutes"],ans:3,rat:"Before labour becomes established, uterine contractions may occur every 15–20 minutes, lasting for about 30 seconds. (weak contractions so imperceptible to the woman)."},
+
+  {id:36,cat:"Part 1",topic:"Cardinal Movements",q:"The first cardinal movement of labor is:",opts:["Flexion","Descent","Internal rotation","Extension"],ans:1,rat:"1. Descent → نزول الرأس."},
+  {id:37,cat:"Part 1",topic:"Cardinal Movements",q:"The second cardinal movement is:",opts:["Descent","Flexion","Extension","Restitution"],ans:1,rat:"2. Flexion → انثناء الرأس (الذقن على الصدر)."},
+  {id:38,cat:"Part 1",topic:"Cardinal Movements",q:"The third cardinal movement is:",opts:["Internal rotation","External rotation","Extension","Expulsion"],ans:0,rat:"3. Internal Rotation → دوران الرأس للاتجاه المناسب."},
+  {id:39,cat:"Part 1",topic:"Cardinal Movements",q:"The fourth cardinal movement is:",opts:["Flexion","Extension","Restitution","Descent"],ans:1,rat:"4. Extension → خروج الرأس."},
+  {id:40,cat:"Part 1",topic:"Cardinal Movements",q:"The fifth cardinal movement is:",opts:["Restitution","Internal rotation of shoulders","Lateral flexion","Descent"],ans:0,rat:"5. Restitution → رجوع الرأس لوضعه الطبيعي."},
+  {id:41,cat:"Part 1",topic:"Cardinal Movements",q:"The sixth cardinal movement is:",opts:["Extension","Internal rotation of shoulders","Lateral flexion","Restitution"],ans:1,rat:"6. Internal Rotation of Shoulders → دوران الكتفين."},
+  {id:42,cat:"Part 1",topic:"Cardinal Movements",q:"The seventh cardinal movement is:",opts:["Descent","Flexion","Lateral flexion (Expulsion)","Restitution"],ans:2,rat:"7. Lateral Flexion (Expulsion) → خروج الكتفين ثم باقي الجسم."},
+
+  {id:43,cat:"Part 1",topic:"First Stage Assessment",q:"Fetal heart rate should be auscultated for a minimum of:",opts:["30 seconds","1 minute","2 minutes","5 minutes"],ans:1,rat:"Fetal heart rate should be auscultated for a minimum of 1 minute immediately after a contraction using a Pinard or doppler."},
+  {id:44,cat:"Part 1",topic:"Vaginal Examination",q:"Vaginal examination during labor should be performed every:",opts:["1 hour","2 hours","4 hours","6 hours"],ans:2,rat:"Vaginal examination (VE) may also be undertaken to help confirm the onset of labour and determine the extent of cervical effacement and dilatation (every 4 hours)"},
+  {id:45,cat:"Part 1",topic:"Bladder Care",q:"During labour, the bladder should be emptied at least:",opts:["Hourly","2-hourly","4-hourly","8-hourly"],ans:2,rat:"the bladder should be emptied at least 4-hourly or more frequently if it is palpable abdominally."},
+  {id:46,cat:"Part 1",topic:"Second Stage - Cord Clamping",q:"Cord clamping should be delayed to:",opts:["30 seconds","1-3 minutes","5 minutes","10 minutes"],ans:1,rat:"Cord clamping delay to 1-3 minutes and Baby placed on mother chest or abdomen for skin-to-skin contact"},
+  {id:47,cat:"Part 1",topic:"Second Stage Monitoring",q:"Maternal pulse rate during second stage is recorded every:",opts:["5 minutes","10 minutes","15 minutes","30 minutes"],ans:2,rat:"Maternal pulse rate is usually taken and recorded every 15 min, and blood pressure every hour"},
+  {id:48,cat:"Part 1",topic:"Episiotomy",q:"An episiotomy is defined as:",opts:["Cutting the cervix","Incision in the perineum to extend the vulval orifice","Tearing the vagina","Cutting the umbilical cord"],ans:1,rat:"surgical operation where an incision is made in the perineum to extend the vulval orifice."},
+  {id:49,cat:"Part 1",topic:"Active Management Third Stage",q:"Active management of the third stage includes:",opts:["Routine use of oxytocin","Delayed cord clamping only","No uterotonics","Passive delivery of placenta"],ans:0,rat:"includes the routine use of oxytocin prophylactic administration of a uterotonic agent (oxytocin) aimed at reducing the risk of postpartum haemorrhage."},
+  {id:50,cat:"Part 1",topic:"Controlled Cord Traction",q:"Controlled cord traction should NEVER be used:",opts:["Before birth of baby","In the absence of a well-contracted uterus following uterotonic administration","After placenta is out","In primigravida"],ans:1,rat:"Controlled cord traction should NEVER be used in the absence of a well-contracted uterus following uterotonic administration"},
+  {id:51,cat:"Part 1",topic:"Placental Separation Signs",q:"A sign of placental separation is:",opts:["Soft, boggy uterus","A large gush of blood","Cord shortening","Decreased cramping"],ans:1,rat:"A large 'gush' of blood may follow, indicating partial or complete separation of the placenta. It usually ceases after 10–20"},
+  {id:52,cat:"Part 1",topic:"External Uterine Massage",q:"External uterine massage following placental expulsion is recommended by:",opts:["WHO only","ICM and FIGO","ACOG only","NICE only"],ans:1,rat:"Uterine massage following the expulsion of the placenta is a component of active management of the third stage of labor that is recommended by both ICM and FIGO."},
+  {id:53,cat:"Part 1",topic:"Immediate Postpartum Care",q:"Vital signs in the first postpartum hour should be checked every:",opts:["5 minutes","10 minutes","15 minutes","30 minutes"],ans:2,rat:"Check vital signs every 15 min during the 1st hour then 30 min during 2nd hour"},
+  {id:54,cat:"Part 1",topic:"Third Stage Duration",q:"The third stage usually lasts between:",opts:["1-5 minutes","5-15 minutes","15-30 minutes","30-60 minutes"],ans:1,rat:"The third stage usually lasts between 5 and 15 minutes, but any period up to 1 hour may be considered normal"},
+  {id:55,cat:"Part 1",topic:"Fetal Monitoring",q:"During the first stage, auscultation should take place every:",opts:["5 minutes","10 minutes","15 minutes","30 minutes"],ans:2,rat:"During the first stage of labour, auscultation should take place every 15 min for a minimum of 60 sec immediately following a contraction"},
+
+  {id:56,cat:"Part 1",topic:"Hypertonic Dysfunction",q:"Hypertonic uterine dysfunction occurs when:",opts:["The uterus never fully relaxes between contractions","Contractions are too weak","There is no contraction","The cervix dilates too fast"],ans:0,rat:"Occurs when the uterus never fully relaxes between contractions. Then, contractions are irregular and poorly coordinated because more than one uterine pacemaker is sending signals for contraction"},
+  {id:57,cat:"Part 1",topic:"Hypertonic Dysfunction",q:"Hypertonic uterine dysfunction occurs in:",opts:["Active phase","Second stage","Latent phase (cervical dilation <4 cm)","Third stage"],ans:2,rat:"Occurring in the latent phase of the first stage of labor (cervical dilation of <4 cm); uncoordinated."},
+  {id:58,cat:"Part 1",topic:"Hypotonic Dysfunction",q:"Hypotonic uterine dysfunction occurs during:",opts:["Latent phase","Active labor (dilation more than 4 cm)","Second stage","Third stage"],ans:1,rat:"Occurs during active labor (dilation more than 4 cm) when contractions become poor in quality and lack sufficient intensity to dilate and efface the cervix."},
+  {id:59,cat:"Part 1",topic:"Hypotonic Dysfunction",q:"The major risk with hypotonic uterine dysfunction is:",opts:["Precipitous labor","Hemorrhage after giving birth","Fetal distress","Infection"],ans:1,rat:"The major risk with this complication is hemorrhage after giving birth because the uterus cannot contract effectively to compress blood vessels"},
+  {id:60,cat:"Part 1",topic:"Precipitous Labor",q:"Precipitous labor is completed in less than:",opts:["1 hour","2 hours","3 hours","5 hours"],ans:2,rat:"Is one that is completed in less than 3 hours."},
+  {id:61,cat:"Part 1",topic:"Precipitous Labor",q:"A potential fetal complication of precipitous labor is:",opts:["Macrosomia","Intracranial hemorrhage","Post-term pregnancy","Shoulder dystocia"],ans:1,rat:"Potential fetal complications may include head trauma, such as intracranial hemorrhage or nerve damage, and hypoxia due to the rapid progression of labor."},
+  {id:62,cat:"Part 1",topic:"Persistent Occiput Posterior",q:"The most common malposition is:",opts:["Face presentation","Brow presentation","Persistent occiput posterior","Breech presentation"],ans:2,rat:"Is the most common malposition."},
+  {id:63,cat:"Part 1",topic:"Persistent Occiput Posterior",q:"In persistent occiput posterior, the fetus is born:",opts:["Facing downward","Facing upward","Sideways","Breech first"],ans:1,rat:"the occiput rotating posteriorly (fetus born facing upward instead of the normal downward position)"},
+  {id:64,cat:"Part 1",topic:"Face & Brow Presentations",q:"Face and brow presentations are diagnosed by:",opts:["Ultrasound only","Palpation of facial features during vaginal examination","External palpation only","CT scan"],ans:1,rat:"Only once labor is well established via vaginal examination; palpation of facial features as the presenting part rather than the fetal head"},
+  {id:65,cat:"Part 1",topic:"Shoulder Dystocia",q:"McRobert's maneuver involves:",opts:["Fundal pressure","Hyperflexion and abduction of maternal hips onto the abdomen","Symphysiotomy","Cesarean section"],ans:1,rat:"Hyperflexion and abduction of maternal hips onto the abdomen to increases pelvic diameter"},
+
+  {id:66,cat:"Part 1",topic:"External Cephalic Version",q:"External cephalic version is attempted:",opts:["Before 28 weeks","After 36 weeks but before start of labor","During labor","After delivery"],ans:1,rat:"attempted after the 36th week of gestation but before the start of labor"},
+  {id:67,cat:"Part 1",topic:"Tocolytic Drugs",q:"Tocolytic drugs are used to:",opts:["Induce labor","Relax the uterus","Stop bleeding","Reduce pain"],ans:1,rat:"Tocolytic drugs to relax the uterus, as well as other methods, to facilitate external cephalic version at term."},
+  {id:68,cat:"Part 1",topic:"External Cephalic Version",q:"External cephalic version is:",opts:["Manual turning of breech fetus to cephalic presentation","A type of forceps delivery","A cesarean technique","A pain relief method"],ans:0,rat:"Use of external cephalic version to reduce the chance of breech presentation at birth"},
+  {id:69,cat:"Part 1",topic:"Shoulder Dystocia",q:"McRobert's maneuver is used to relieve:",opts:["Breech presentation","Shoulder dystocia","Face presentation","Prolapsed cord"],ans:1,rat:"Maneuvers to relieve shoulder dystocia"},
+  {id:70,cat:"Part 1",topic:"McRobert's Maneuver",q:"The purpose of McRobert's maneuver is to:",opts:["Increase pelvic diameter","Decrease pelvic diameter","Rotate the fetus","Stop contractions"],ans:0,rat:"Hyperflexion and abduction of maternal hips onto the abdomen to increases pelvic diameter"},
+
+  {id:71,cat:"Part 1",topic:"Puerperium",q:"The puerperium period lasts approximately:",opts:["2 weeks","4 weeks","6 weeks","12 weeks"],ans:2,rat:"Begins after the delivery of the placenta and lasts approximately 6 weeks"},
+  {id:72,cat:"Part 1",topic:"Lochia Rubra",q:"Lochia rubra occurs for the:",opts:["First 1-2 days","First 3-4 days","First 7 days","First 14 days"],ans:1,rat:"Lochia rubra: is a deep-red mixture of mucus, tissue debris, and blood that occurs for the first 3 to 4 days after birth."},
+  {id:73,cat:"Part 1",topic:"Lochia Serosa",q:"Lochia serosa is expelled:",opts:["1-3 days postpartum","3-10 days postpartum","10-21 days postpartum","3-6 weeks postpartum"],ans:1,rat:"Lochia serosa: is the second stage. It is pinkish brown and is expelled 3 to 10 days postpartum."},
+  {id:74,cat:"Part 1",topic:"Lochia Alba",q:"Lochia alba occurs from:",opts:["Days 1-3","Days 3-10","Days 10 to 14 (can last 3-6 weeks)","6-8 weeks"],ans:2,rat:"Lochia alba: is the final stage... It occurs from days 10 to 14 but can last 3 to 6 weeks postpartum in some women and still be considered normal"},
+  {id:75,cat:"Part 1",topic:"Cervix",q:"The cervical os returns to normal by:",opts:["1 week","2 weeks","4 weeks","6 weeks"],ans:1,rat:"The cervical os gradually closes and returns to normal by 2 weeks"},
+  {id:76,cat:"Part 1",topic:"Cervix",q:"After childbirth, the external cervical os appears as:",opts:["A circle","A jagged slit-like opening ('fish mouth')","A triangle","A star shape"],ans:1,rat:"The external cervical os is no longer shaped like a circle, but instead appears as a jagged slit-like opening, often described as a 'fish mouth'"},
+  {id:77,cat:"Part 1",topic:"Perineum",q:"Complete healing of an episiotomy may take as long as:",opts:["1-2 weeks","2-4 weeks","4-6 months","1 year"],ans:2,rat:"complete healing may take as long as 4 to 6 months in the absence of complications at the site, such as hematoma or infection."},
+  {id:78,cat:"Part 1",topic:"Coagulation",q:"The postpartum woman is at risk for thromboembolism due to:",opts:["Hypercoagulable state, vessel damage, and immobility","Anemia","Hypertension","Infection"],ans:0,rat:"This hypercoagulable state, combined with vessel damage during birth and immobility, places the woman at risk for thromboembolism (blood clots) in the lower extremities and the lung"},
+  {id:79,cat:"Part 1",topic:"Early Ambulation",q:"Early ambulation is encouraged to:",opts:["Prevent bleeding","Improve circulation and prevent thrombi","Reduce pain","Increase milk supply"],ans:1,rat:"To improve circulation and prevent the development of thrombi: Encourage women to ambulate shortly after delivery."},
+  {id:80,cat:"Part 1",topic:"Urinary Retention",q:"Urinary retention is a major cause of:",opts:["Uterine atony","Hypertension","Infection","Hemorrhage only"],ans:0,rat:"Urinary retention is a major cause of uterine atony, which allows excessive bleeding."},
+  {id:81,cat:"Part 1",topic:"Endocrine",q:"Estrogen reaches its lowest level:",opts:["Immediately after birth","One week after birth","Two weeks after birth","Six weeks after birth"],ans:1,rat:"Estrogen is at its lowest level a week after birth."},
+  {id:82,cat:"Part 1",topic:"Prolactin",q:"Prolactin triggers:",opts:["Uterine contraction","Milk synthesis and secretion","Ovulation","Menstruation"],ans:1,rat:"Prolactin from the anterior pituitary gland, secreted in increasing levels throughout pregnancy, triggers the synthesis and secretion of milk after the woman gives birth."},
+  {id:83,cat:"Part 1",topic:"Colostrum",q:"Colostrum contains:",opts:["Protein and fat","Protein and carbohydrate but no milk fat","Fat only","Carbohydrate only"],ans:1,rat:"colostrum, which contains protein and carbohydrate but no milk fat"},
+  {id:84,cat:"Part 1",topic:"Engorgement",q:"Engorgement is:",opts:["Infection of the breast","Swelling of breast tissue due to increase in blood and lymph supply","Blocked milk duct","Cracked nipple"],ans:1,rat:"Engorgement is the process of swelling of the breast tissue as a result of an increase in blood and lymph supply as a precursor to lactation."},
+  {id:85,cat:"Part 1",topic:"Uterine Involution",q:"The fundus descends daily by approximately:",opts:["0.5 cm","1 cm","2 cm","3 cm"],ans:1,rat:"fundus goes down daily 1 cm per day"},
+  {id:86,cat:"Part 1",topic:"Psychological - Taking-In",q:"The Taking-In phase is characterized by:",opts:["Dependent and independent behavior","Need for sleep, dependency, reliving birth events","Reestablishing relationships","Confidence in parenting"],ans:1,rat:"Taking-In Phase is the time immediately after birth when the client needs sleep, depends on others to meet her needs, and relives the events surrounding the birth process."},
+  {id:87,cat:"Part 1",topic:"Psychological - Taking-Hold",q:"The Taking-Hold phase typically starts:",opts:["Immediately after birth","Second to third day postpartum","Two weeks postpartum","Six weeks postpartum"],ans:1,rat:"This phase typically starts on the second to third day postpartum and may last several weeks."},
+  {id:88,cat:"Part 1",topic:"Psychological - Letting-Go",q:"In the Letting-Go phase, the woman:",opts:["Needs sleep","Depends on others","Reestablishes relationships and adapts to parenthood","Cannot care for newborn"],ans:2,rat:"The woman reestablishes relationships with other people. She adapts to parenthood through her new role as a mother."},
+
+  {id:89,cat:"Part 1",topic:"Apgar Scoring",q:"Apgar scoring is routinely done at:",opts:["1 and 5 minutes","2 and 10 minutes","5 and 10 minutes","1 and 10 minutes"],ans:0,rat:"is used worldwide to evaluate a newborn's physical condition at 1 minute and 5 minutes after birth."},
+  {id:90,cat:"Part 1",topic:"Apgar Scoring",q:"An additional Apgar assessment at 10 minutes is done if:",opts:["The baby is crying","The 5-minute score is less than 7","The baby is term","The mother requests it"],ans:1,rat:"An additional Apgar assessment is done at 10 minutes if the 5-minute score is less than 7 points."},
+  {id:91,cat:"Part 1",topic:"Apgar Parameters",q:"In Apgar scoring, the two 'A's stand for:",opts:["Activity and Airway","Appearance (color) and Activity (muscle tone)","Apnea and Asphyxia","Acidosis and Alertness"],ans:1,rat:"A: appearance (color), P: pulse (heart rate), G: grimace (reflex irritability), A: activity (muscle tone), R: respiratory (respiratory effort)"},
+  {id:92,cat:"Part 1",topic:"PPH Definition",q:"PPH after vaginal birth is defined as blood loss greater than:",opts:["250 mL","500 mL","750 mL","1000 mL"],ans:1,rat:"PPH is defined as a blood loss greater than 500 mL after vaginal birth"},
+  {id:93,cat:"Part 1",topic:"PPH Definition",q:"PPH after cesarean birth is defined as blood loss more than:",opts:["500 mL","750 mL","1000 mL","1500 mL"],ans:2,rat:"or more than 1,000 mL after a cesarean birth."},
+  {id:94,cat:"Part 1",topic:"PPH Classification",q:"Primary (early) PPH occurs:",opts:["Within 24 hours of birth","24 hours to 12 weeks after birth","After 12 weeks","Before birth"],ans:0,rat:"Blood loss that occurs within 24 hours of birth is termed primary (immediate or early) postpartum haemorrhage"},
+  {id:95,cat:"Part 1",topic:"PPH Classification",q:"Delayed (late) PPH occurs:",opts:["Within 24 hours","24 hours to 12 weeks after birth","After 12 weeks","During pregnancy"],ans:1,rat:"Blood loss that occurs 24 hours to 12 weeks after birth is termed delayed (late) postpartum haemorrhage."},
+  {id:96,cat:"Part 1",topic:"Uterine Atony",q:"The intervention for uterine atony is:",opts:["Massage and oxytocics","Antibiotics","Fluid restriction","Cesarean section"],ans:0,rat:"uterine atony — massage and oxytocics"},
+  {id:97,cat:"Part 1",topic:"Lochia Assessment",q:"Saturating one pad in less than how long indicates complications?",opts:["30 minutes","1 hour","2 hours","4 hours"],ans:1,rat:"Saturating one pad in less than an hour, a constant trickle of lochia, or the presence of large blood clots is indicative of more serious complications"},
+
+  {id:98,cat:"Part 1",topic:"Postpartum Infection",q:"Postpartum infection is defined as fever of 38°C or higher:",opts:["Within the first 24 hours","After the first 24 hours, on at least 2 of the first 10 days","Anytime in 6 weeks","Only after discharge"],ans:1,rat:"Postpartum infection is defined as a fever of (38° C) or higher after the first 24 hours after childbirth, occurring on at least 2 of the first 10 days after birth, exclusive of the first 24 hours"},
+  {id:99,cat:"Part 1",topic:"VTE Prevention",q:"To prevent venous stasis, encourage:",opts:["Bed rest","Activity causing leg muscles to contract (leg exercises and walking)","Leg crossing","Prolonged sitting"],ans:1,rat:"Preventing venous stasis by encouraging activity that causes leg muscles to contract and promotes venous return (leg exercises and walking)."},
+  {id:100,cat:"Part 1",topic:"Postpartum Blues",q:"What percentage of postpartum women experience the 'blues'?",opts:["20%","40%","60%","80%"],ans:3,rat:"Many postpartum women (approximately 80%) experience the 'blues'."},
+  {id:101,cat:"Part 1",topic:"Postpartum Depression",q:"Unlike postpartum blues, PPD:",opts:["Goes away on its own","Feels worse over time, doesn't go away on its own","Is less severe","Lasts only a few days"],ans:1,rat:"Unlike the postpartum blues, women with postpartum depression feel worse over time, and changes in mood and behavior do not go away on their own."},
+  {id:102,cat:"Part 1",topic:"Postpartum Psychosis",q:"Postpartum psychosis is associated with increased risk of:",opts:["Infection","Hemorrhage","Suicide and infanticide","Thrombosis"],ans:2,rat:"An emergency psychiatric condition can result in a significant increased risk for suicide and infanticide."},
+
+  {id:103,cat:"Part 1",topic:"Amenorrhea",q:"Amenorrhea is defined as:",opts:["Painful menstruation","Absence of menses","Heavy bleeding","Irregular cycles"],ans:1,rat:"Amenorrhea is the absence of menses or menstrual bleeding."},
+  {id:104,cat:"Part 1",topic:"Primary Dysmenorrhea",q:"The principal cause of primary dysmenorrhea is:",opts:["Estrogen","Progesterone","Prostaglandins","Prolactin"],ans:2,rat:"The principal cause of primary dysmenorrhea is the presence of prostaglandins that are released from the endometrium at the beginning of menses."},
+  {id:105,cat:"Part 1",topic:"PCOS",q:"The three classic features of PCOS are:",opts:["Hirsutism, irregular cycles, obesity","Acne, obesity, infertility","Hirsutism, regular cycles, thinness","Amenorrhea, hypertension, obesity"],ans:0,rat:"The three classic features are hirsutism, irregular menstrual cycles and obesity."},
+  {id:106,cat:"Part 1",topic:"PCOS Assessment",q:"A waist-to-hip ratio indicating abdominal obesity in PCOS is:",opts:["0.5 or more","0.65 or more","0.75 or more","0.85 or more"],ans:3,rat:"A waist-to-hip ratio of 0.85 or more indicates abdominal obesity and an increased risk for metabolic and cardiovascular conditions."},
+  {id:107,cat:"Part 1",topic:"Endometriosis",q:"The classic symptoms of endometriosis are:",opts:["Amenorrhea and weight gain","Progressive dysmenorrhea and deep dyspareunia","Menorrhagia and pruritus","Hot flashes and night sweats"],ans:1,rat:"The classic symptoms of endometriosis include progressive dysmenorrhea and deep dyspareunia."},
+  {id:108,cat:"Part 1",topic:"Leiomyomas",q:"Which is a symptom of uterine fibroids (leiomyomas)?",opts:["Amenorrhea","Urinary frequency","Hot flashes","Vaginal itching"],ans:1,rat:"Fibroids can cause urinary frequency, rectal pressure, and interference with sexual activity and dyspareunia."},
+
+  {id:109,cat:"Part 1",topic:"Bacterial Vaginosis",q:"The gold standard for diagnosis of bacterial vaginosis is:",opts:["Wet mount","Gram stain with Nugent scoring system","KOH test","pH test only"],ans:1,rat:"Gram stain with the use of the Nugent scoring system is the gold standard for diagnosis of BV."},
+  {id:110,cat:"Part 1",topic:"Vulvovaginal Candidiasis",q:"The treatment for vulvovaginal candidiasis is:",opts:["Metronidazole","Fluconazole (Diflucan)","Doxycycline","Penicillin"],ans:1,rat:"Treatment of VVC is oral medication fluconazole (Diflucan)"},
+
+  // ==========================================
+  // PART 2: EXTRA OB MCQ BANK (Lecture 7-10+)
+  // ==========================================
+  {id:111,cat:"Part 2",topic:"Heart Disease & Anemia",q:"What is the most common site affected in rheumatic heart disease?",opts:["Aortic valve","Pulmonary valve","Mitral valve","Tricuspid valve"],ans:2,rat:"Mitral valve is the most common site affected in rheumatic heart disease (الصمام التاجي)."},
+  {id:112,cat:"Part 2",topic:"Heart Disease & Anemia",q:"Rheumatic heart disease commonly develops as a complication of:",opts:["Tuberculosis","Pneumonia","Streptococcal pharyngitis","Influenza"],ans:2,rat:"Rheumatic heart disease commonly develops as a complication of Streptococcal pharyngitis (العقدي البلعوم التهاب)."},
+  {id:113,cat:"Part 2",topic:"Heart Disease & Anemia",q:"Which of the following is a sign of heart failure during pregnancy?",opts:["Bradycardia","Dyspnea on exertion","Polyuria","Hypotension"],ans:1,rat:"Dyspnea on exertion is a sign of heart failure during pregnancy (الجهد عند التنفس ضيق)."},
+  {id:114,cat:"Part 2",topic:"Heart Disease & Anemia",q:"Heart disease in pregnancy is confirmed by:",opts:["CBC and ultrasound","Chest X-ray only","ECG and echocardiography","MRI only"],ans:2,rat:"Heart disease in pregnancy is confirmed by ECG and echocardiography (القلب صدى وتخطيط القلب تخطيط)."},
+  {id:115,cat:"Part 2",topic:"Heart Disease & Anemia",q:"The NYHA classification system is used to assess:",opts:["Fetal growth","Severity of anemia","Effect of activity on the heart","Renal function"],ans:2,rat:"The NYHA classification system is used to assess the effect of activity on the heart (القلب على النشاط تأثير)."},
+  {id:116,cat:"Part 2",topic:"Heart Disease & Anemia",q:"Women in NYHA Class I or II generally:",opts:["Should avoid pregnancy","Tolerate pregnancy well with proper management","Require immediate surgery","Require bed rest throughout pregnancy"],ans:1,rat:"Women in NYHA Class I or II generally tolerate pregnancy well with proper management (المناسبة الإدارة مع جيدًا الحمل يتحملن)."},
+  {id:117,cat:"Part 2",topic:"Heart Disease & Anemia",q:"Which anticoagulant does NOT cross the placenta?",opts:["Warfarin","Heparin","Aspirin","Clopidogrel"],ans:1,rat:"Heparin does NOT cross the placenta (الهرموني اللولب أو المركبة الفموية الحمل موانع)."},
+  {id:118,cat:"Part 2",topic:"Heart Disease & Anemia",q:"Warfarin use during pregnancy is restricted because it is associated with:",opts:["Maternal hypertension","Hyperglycemia","Fetal malformations","Premature rupture of membranes"],ans:2,rat:"Warfarin is restricted due to associated fetal malformations (الجنين تشوهات)."},
+  {id:119,cat:"Part 2",topic:"Heart Disease & Anemia",q:"Which position is recommended during labor for women with cardiac disease?",opts:["Supine position","Trendelenburg position","Side-lying position with head elevated","Prone position"],ans:2,rat:"Side-lying position with head elevated is recommended for cardiac disease during labor (الرأس رفع مع الجانبي الاستلقاء)."},
+  {id:120,cat:"Part 2",topic:"Heart Disease & Anemia",q:"A pregnant woman with iron deficiency anemia craves eating ice and clay. This condition is called:",opts:["Dysphagia","Hyperemesis","Pica","Anorexia"],ans:2,rat:"Craving ice and clay is called Pica (البيكا)."},
+  {id:121,cat:"Part 2",topic:"Heart Disease & Anemia",q:"Iron supplements should preferably be taken with:",opts:["Milk","Tea","Orange juice","Coffee"],ans:2,rat:"Iron supplements should preferably be taken with Orange juice (البرتقال عصير) to promote absorption."},
+  {id:122,cat:"Part 2",topic:"Heart Disease & Anemia",q:"A pregnant woman taking iron tablets complains of constipation. What is the appropriate nursing advice?",opts:["Stop iron therapy","Decrease fluid intake","Increase fiber and fluid intake","Take iron with milk"],ans:2,rat:"Increase fiber and fluid intake is the appropriate nursing advice for constipation from iron (والسوائل الألياف زيادة)."},
+
+  {id:123,cat:"Part 2",topic:"Physiology of Labor",q:"Labour consists of how many stages?",opts:["Two stages","Three stages","Four stages","Five stages"],ans:1,rat:"Labour consists of three stages (مراحل ثلاث)."},
+  {id:124,cat:"Part 2",topic:"Physiology of Labor",q:"The first stage of labor begins with:",opts:["Rupture of membranes","Regular uterine contractions with cervical changes","Full cervical dilatation","Delivery of the fetus"],ans:1,rat:"The first stage begins with regular uterine contractions with cervical changes (الرحم عنق تغيرات مع منتظمة رحمية انقباضات)."},
+  {id:125,cat:"Part 2",topic:"Physiology of Labor",q:"The latent phase of labor is characterized by cervical dilatation of:",opts:["0–4 cm","4–6 cm","6–8 cm","8–10 cm"],ans:0,rat:"Latent phase = 0–4 cm (سم 4 إلى 0 من)."},
+  {id:126,cat:"Part 2",topic:"Physiology of Labor",q:"The active phase of labor starts when cervical dilatation reaches:",opts:["2 cm","3 cm","4 cm","8 cm"],ans:2,rat:"Active phase starts at 4 cm (سم 4)."},
+  {id:127,cat:"Part 2",topic:"Physiology of Labor",q:"The transitional phase begins when the cervix is approximately:",opts:["4 cm","6 cm","8 cm","10 cm"],ans:2,rat:"Transitional phase = 8–10 cm (سم 10 إلى 8 من)."},
+  {id:128,cat:"Part 2",topic:"Physiology of Labor",q:"During the transitional phase, many women experience:",opts:["Desire to sleep","Decreased pain","Urge to push","Increased appetite"],ans:2,rat:"During the transitional phase, many women experience an urge to push (الدفع في الرغبة)."},
+  {id:129,cat:"Part 2",topic:"Physiology of Labor",q:"Normal cervical dilatation during the first stage of labor is approximately:",opts:["2–3 cm/hour","0.5–1 cm/hour","3–4 cm/hour","4–5 cm/hour"],ans:1,rat:"Normal cervical dilatation is 0.5–1 cm/hour (سم/ساعة 1-0.5)."},
+  {id:130,cat:"Part 2",topic:"Physiology of Labor",q:"Full cervical dilatation at term is approximately:",opts:["6 cm","8 cm","10 cm","12 cm"],ans:2,rat:"Full cervical dilatation at term is approximately 10 cm (سم 10)."},
+  {id:131,cat:"Part 2",topic:"Physiology of Labor",q:"Effacement refers to:",opts:["Rupture of membranes","Descent of fetus","Inclusion (taking up) of the cervical canal into the lower uterine segment","Placental separation"],ans:2,rat:"Effacement refers to the inclusion of the cervical canal into the lower uterine segment (الرحم من السفلي الجزء في الرحم عنق قناة اندماج)."},
+  {id:132,cat:"Part 2",topic:"Physiology of Labor",q:"Before labor becomes established, uterine contractions usually occur every:",opts:["2–3 minutes","5–10 minutes","15–20 minutes","30–40 minutes"],ans:2,rat:"Before labor becomes established, contractions occur every 15–20 minutes (دقيقة 20-15 كل)."},
+  {id:133,cat:"Part 2",topic:"Physiology of Labor",q:"By the end of the first stage of labor, contractions usually occur every:",opts:["10–15 minutes","5–7 minutes","2–3 minutes","Every minute"],ans:2,rat:"By the end of the first stage, contractions occur every 2–3 minutes (دقائق 3-2 كل)."},
+  {id:134,cat:"Part 2",topic:"Physiology of Labor",q:"A primigravida is in labor. Vaginal exam reveals 9 cm dilation and a strong urge to push. Which phase is she experiencing?",opts:["Latent phase","Active phase","Transitional phase","Third stage"],ans:2,rat:"9 cm dilatation and urge to push indicates Transitional phase (الانتقالية المرحلة)."},
+  {id:135,cat:"Part 2",topic:"Physiology of Labor",q:"Each uterine contraction starts in the:",opts:["Lower uterine segment","Cervix","Fundus near one of the cornua","Vagina"],ans:2,rat:"Each uterine contraction starts in the fundus near one of the cornua (القرنين أحد من بالقرب الرحم قاع)."},
+  {id:136,cat:"Part 2",topic:"Physiology of Labor",q:"The third stage of labor extends from birth of the baby until:",opts:["Full cervical dilatation","Delivery of fetal head","Complete expulsion of placenta and membranes","Onset of contractions"],ans:2,rat:"The third stage extends until complete expulsion of placenta and membranes (والأغشية للمشيمة الكامل الطرد)."},
+  {id:137,cat:"Part 2",topic:"Physiology of Labor",q:"The normal duration of the third stage of labor is usually:",opts:["1–3 minutes","5–15 minutes","20–30 minutes","More than 2 hours"],ans:1,rat:"The normal duration of the third stage is 5–15 minutes (دقيقة 15-5)."},
+
+  {id:138,cat:"Part 2",topic:"Nursing Care During Labour",q:"Fetal heart rate should be auscultated for a minimum of:",opts:["30 seconds","1 minute","2 minutes","5 minutes"],ans:1,rat:"Fetal heart rate should be auscultated for a minimum of 1 minute (واحدة دقيقة)."},
+  {id:139,cat:"Part 2",topic:"Nursing Care During Labour",q:"Vaginal examination during labor is usually performed every:",opts:["Every hour","Every 2 hours","Every 4 hours","Every 6 hours"],ans:2,rat:"Vaginal examination is usually performed every 4 hours (ساعات 4 كل)."},
+  {id:140,cat:"Part 2",topic:"Nursing Care During Labour",q:"The progress of labor is recorded using:",opts:["CTG","Ultrasound","Partograph/Partogram","Apgar score"],ans:2,rat:"The progress of labor is recorded using a Partograph/Partogram (المخاض مخطط)."},
+  {id:141,cat:"Part 2",topic:"Nursing Care During Labour",q:"Women in normal labor should receive which type of diet?",opts:["High-fat diet","High-protein diet","Low-residue, low-fat diet","Nothing by mouth"],ans:2,rat:"Women in normal labor should receive a Low-residue, low-fat diet (الدهون وقليل البقايا قليل غذاء)."},
+  {id:142,cat:"Part 2",topic:"Nursing Care During Labour",q:"Frequent bladder emptying during labor is recommended every:",opts:["2 hours","3 hours","4 hours","6 hours"],ans:2,rat:"Frequent bladder emptying is recommended every 4 hours (ساعات 4 كل)."},
+  {id:143,cat:"Part 2",topic:"Nursing Care During Labour",q:"Intermittent auscultation (IA) is the primary fetal surveillance method for women who:",opts:["Have hypertension","Have diabetes","Have experienced no complications during pregnancy","Have twins"],ans:2,rat:"IA is primary for women who have experienced no complications during pregnancy (الحمل أثناء مضاعفات أي من يعانين لم)."},
+  {id:144,cat:"Part 2",topic:"Nursing Care During Labour",q:"During the first stage of labor, fetal heart auscultation should occur every:",opts:["5 minutes","10 minutes","15 minutes","30 minutes"],ans:2,rat:"During the first stage, fetal heart auscultation should occur every 15 minutes (دقيقة 15 كل)."},
+  {id:145,cat:"Part 2",topic:"Nursing Care During Labour",q:"A reassuring CTG baseline fetal heart rate is:",opts:["90–120 bpm","110–160 bpm","160–190 bpm","80–100 bpm"],ans:1,rat:"A reassuring CTG baseline fetal heart rate is 110–160 bpm (نبضة/دقيقة 160-110)."},
+  {id:146,cat:"Part 2",topic:"Nursing Care During Labour",q:"Normal baseline variability in a reassuring CTG is:",opts:["1–3 bpm","5–25 bpm","25–40 bpm",">40 bpm"],ans:1,rat:"Normal baseline variability in a reassuring CTG is 5–25 bpm (نبضة 25-5)."},
+  {id:147,cat:"Part 2",topic:"Nursing Care During Labour",q:"A laboring woman has a fetal heart baseline of 170 bpm. This CTG finding is classified as:",opts:["Reassuring","Non-reassuring","Abnormal","Normal"],ans:1,rat:"A baseline of 170 bpm is classified as Non-reassuring (مطمئن غير)."},
+  {id:148,cat:"Part 2",topic:"Nursing Care During Labour",q:"Once the fetal head has crowned, the woman should:",opts:["Push strongly","Gently blow and breathe","Hold her breath","Remain silent"],ans:1,rat:"Once the fetal head has crowned, the woman should gently blow and breathe (بلطف والزفير التنفس)."},
+  {id:149,cat:"Part 2",topic:"Nursing Care During Labour",q:"During the resting time after crowning, the nurse should check:",opts:["Maternal blood pressure","The cord is not around the baby’s neck","Placental separation","Fundal height"],ans:1,rat:"During the resting time after crowning, check that the cord is not around the baby’s neck (الطفل عنق حول السري الحبل وجود عدم)."},
+  {id:150,cat:"Part 2",topic:"Nursing Care During Labour",q:"Cord clamping should be delayed for:",opts:["Immediately after birth","30 seconds","1–3 minutes","10 minutes"],ans:2,rat:"Cord clamping should be delayed for 1–3 minutes (دقائق 3-1)."},
+  {id:151,cat:"Part 2",topic:"Nursing Care During Labour",q:"The uterotonic drug commonly used during active management of the third stage of labor is:",opts:["Magnesium sulfate","Diazepam","Oxytocin","Heparin"],ans:2,rat:"The uterotonic drug commonly used is Oxytocin (أوكسيتوسين)."},
+  {id:152,cat:"Part 2",topic:"Nursing Care During Labour",q:"The main aim of prophylactic oxytocin administration is to reduce:",opts:["Hypertension","Infection","Postpartum hemorrhage","Fetal distress"],ans:2,rat:"The main aim of prophylactic oxytocin is to reduce Postpartum hemorrhage (الولادة بعد ما نزيف)."},
+  {id:153,cat:"Part 2",topic:"Nursing Care During Labour",q:"Controlled cord traction should NEVER be used in the absence of:",opts:["Full bladder","Epidural anesthesia","Well-contracted uterus","Vaginal examination"],ans:2,rat:"Controlled cord traction should NEVER be used in the absence of a well-contracted uterus (جيدًا منقبض رحم)."},
+  {id:154,cat:"Part 2",topic:"Nursing Care During Labour",q:"Which of the following is a sign of placental separation?",opts:["Soft uterus","Shortening of umbilical cord","Lengthening of the umbilical cord","Decreased vaginal bleeding"],ans:2,rat:"Lengthening of the umbilical cord is a sign of placental separation (السري الحبل استطالة)."},
+  {id:155,cat:"Part 2",topic:"Nursing Care During Labour",q:"Another sign of placental separation is:",opts:["Uterus becomes soft","Uterus becomes hard, round and mobile","Absence of bleeding","Decreased contractions"],ans:1,rat:"Uterus becomes hard, round and mobile is a sign of placental separation (ومتحركًا ومستديرًا صلبًا الرحم يصبح)."},
+  {id:156,cat:"Part 2",topic:"Nursing Care During Labour",q:"Following birth, maternal vital signs should be checked every 15 minutes during:",opts:["Second hour","First hour","First 30 minutes","First day"],ans:1,rat:"Vital signs should be checked every 15 minutes during the First hour (الأولى الساعة)."},
+  {id:157,cat:"Part 2",topic:"Nursing Care During Labour",q:"A postpartum woman is assessed. The nurse finds the uterus firm, round, and mobile with a sudden gush of blood. What does this indicate?",opts:["Postpartum hemorrhage","Uterine rupture","Placental separation","Retained placenta"],ans:2,rat:"Firm, round, mobile uterus with a sudden gush of blood indicates Placental separation (المشيمة انفصال)."},
+
+  {id:158,cat:"Part 2",topic:"Abnormal Labor",q:"The major abnormalities associated with dysfunctional labor patterns include problems with:",opts:["Mother, fetus, and placenta","Powers, Passenger, and Passageway","Uterus, cervix, and pelvis","Placenta, cord, and membranes"],ans:1,rat:"Major abnormalities include problems with Powers, Passenger, and Passageway (الولادة وقناة والجنين الدافعة القوى)."},
+  {id:159,cat:"Part 2",topic:"Abnormal Labor",q:"Hypertonic uterine dysfunction occurs when:",opts:["The uterus relaxes too much","The uterus never fully relaxes between contractions","Contractions stop completely","Labor lasts less than 3 hours"],ans:1,rat:"Hypertonic uterine dysfunction occurs when the uterus never fully relaxes between contractions (الانقباضات بين كامل بشكل الرحم يرتخي لا)."},
+  {id:160,cat:"Part 2",topic:"Abnormal Labor",q:"In hypertonic uterine dysfunction, contractions are usually:",opts:["Strong and coordinated","Weak and regular","Irregular and poorly coordinated","Absent"],ans:2,rat:"In hypertonic uterine dysfunction, contractions are irregular and poorly coordinated (التنسيق وضعيفة منتظمة غير)."},
+  {id:161,cat:"Part 2",topic:"Abnormal Labor",q:"Hypotonic uterine dysfunction usually occurs during:",opts:["Latent labor","Active labor with dilation >4 cm","Third stage of labor","Postpartum period"],ans:1,rat:"Hypotonic uterine dysfunction usually occurs during Active labor with dilation >4 cm (سم 4 من أكثر اتساع مع النشط المخاض)."},
+  {id:162,cat:"Part 2",topic:"Abnormal Labor",q:"The major risk associated with hypotonic uterine dysfunction is:",opts:["Uterine rupture","Fetal malformation","Postpartum hemorrhage","Placenta previa"],ans:2,rat:"The major risk associated with hypotonic uterine dysfunction is Postpartum hemorrhage (الولادة بعد ما نزيف)."},
+  {id:163,cat:"Part 2",topic:"Abnormal Labor",q:"Which of the following is a contributing factor to hypotonic uterine dysfunction?",opts:["Early rupture of membranes","Overdistended uterus due to multifetal pregnancy","Maternal hypertension","Maternal anemia"],ans:1,rat:"Overdistended uterus due to multifetal pregnancy is a contributing factor to hypotonic uterine dysfunction (المتعدد الحمل بسبب الرحم تمدد)."},
+  {id:164,cat:"Part 2",topic:"Abnormal Labor",q:"Precipitous labor is defined as labor completed within:",opts:["Less than 1 hour","Less than 2 hours","Less than 3 hours","Less than 6 hours"],ans:2,rat:"Precipitous labor is completed within less than 3 hours (ساعات 3 من أقل)."},
+  {id:165,cat:"Part 2",topic:"Abnormal Labor",q:"Potential fetal complications of precipitous labor include:",opts:["Congenital anomalies","Placenta previa","Intracranial hemorrhage and hypoxia","Polyhydramnios"],ans:2,rat:"Potential fetal complications include Intracranial hemorrhage and hypoxia (الأكسجة ونقص الجمجمة داخل النزيف)."},
+  {id:166,cat:"Part 2",topic:"Abnormal Labor",q:"Persistent occiput posterior is considered the:",opts:["Most common presentation","Most common malposition","Least common malposition","Most common fetal anomaly"],ans:1,rat:"Persistent occiput posterior is considered the Most common malposition (شيوعًا الطبيعية غير الوضعيات أكثر)."},
+  {id:167,cat:"Part 2",topic:"Abnormal Labor",q:"Persistent occiput posterior labor is usually:",opts:["Short and painless","Short and painful","Longer and more uncomfortable with increased back pain","Normal in duration"],ans:2,rat:"Persistent occiput posterior labor is usually longer and more uncomfortable with increased back pain (الظهر ألم زيادة مع إزعاجًا وأكثر أطول)."},
+  {id:168,cat:"Part 2",topic:"Abnormal Labor",q:"Face presentation occurs when there is:",opts:["Full flexion of the fetal head","Complete extension of the fetal head","Partial flexion of the fetal head","Transverse lie"],ans:1,rat:"Face presentation occurs with complete extension of the fetal head (الجنين لرأس كامل امتداد)."},
+  {id:169,cat:"Part 2",topic:"Abnormal Labor",q:"Brow presentation occurs when the fetal head is:",opts:["Fully flexed","Completely extended","Between full flexion and full extension","In breech position"],ans:2,rat:"Brow presentation occurs when the head is between full flexion and full extension (الكامل والامتداد الكامل الانثناء بين)."},
+  {id:170,cat:"Part 2",topic:"Abnormal Labor",q:"Face and brow presentations are diagnosed mainly by:",opts:["Ultrasound only","CTG monitoring","Vaginal examination with palpation of facial features","Abdominal palpation"],ans:2,rat:"Diagnosed mainly by vaginal examination with palpation of facial features (الوجه ملامح جس مع المهبلي الفحص)."},
+  {id:171,cat:"Part 2",topic:"Abnormal Labor",q:"External cephalic version is usually attempted after:",opts:["28 weeks of gestation","32 weeks of gestation","36 weeks of gestation","Onset of labor"],ans:2,rat:"External cephalic version is usually attempted after 36 weeks of gestation (36 الحمل من أسبوعًا)."},
+  {id:172,cat:"Part 2",topic:"Abnormal Labor",q:"Tocolytic drugs are used during external cephalic version to:",opts:["Increase contractions","Induce labor","Relax the uterus","Stop fetal movement"],ans:2,rat:"Tocolytic drugs are used to relax the uterus (الرحم إرخاء)."},
+  {id:173,cat:"Part 2",topic:"Abnormal Labor",q:"A risk associated with external cephalic version is:",opts:["Hypertension","Gestational diabetes","Umbilical cord entanglement","Hyperemesis gravidarum"],ans:2,rat:"A risk associated with external cephalic version is Umbilical cord entanglement (السري الحبل تشابك)."},
+  {id:174,cat:"Part 2",topic:"Abnormal Labor",q:"McRobert’s maneuver is used to relieve:",opts:["Breech presentation","Face presentation","Shoulder dystocia","Placenta previa"],ans:2,rat:"McRobert’s maneuver is used to relieve Shoulder dystocia (الكتفين ولادة عسر)."},
+  {id:175,cat:"Part 2",topic:"Abnormal Labor",q:"McRobert’s maneuver involves:",opts:["Fundal pressure","Hyperflexion and abduction of maternal hips onto the abdomen","Turning the fetus manually","Applying pressure on the fetal head"],ans:1,rat:"McRobert’s maneuver involves hyperflexion and abduction of maternal hips onto the abdomen (البطن نحو الأم وركي وإبعاد ثني فرط)."},
+  {id:176,cat:"Part 2",topic:"Abnormal Labor",q:"During shoulder dystocia, pressure should be applied:",opts:["On the uterine fundus","Just above the pubic bone (suprapubic pressure)","On the fetal head","On the cervix"],ans:1,rat:"During shoulder dystocia, apply pressure just above the pubic bone (suprapubic pressure) (العانة عظمة فوق)."},
+  {id:177,cat:"Part 2",topic:"Abnormal Labor",q:"A woman in labor has prolonged labor with severe back pain. Vaginal exam reveals the fetus is facing upward instead of downward. The nurse suspects:",opts:["Face presentation","Brow presentation","Persistent occiput posterior position","Breech presentation"],ans:2,rat:"Facing upward instead of downward indicates Persistent occiput posterior position (المستمرة الخلفية القذالية الوضعية)."},
+
+  {id:178,cat:"Part 2",topic:"Postpartum Adaptation",q:"The puerperium period begins:",opts:["At the onset of labor","After rupture of membranes","After delivery of the placenta","One week after birth"],ans:2,rat:"The puerperium period begins after delivery of the placenta (المشيمة ولادة بعد)."},
+  {id:179,cat:"Part 2",topic:"Postpartum Adaptation",q:"The puerperium period lasts approximately:",opts:["2 weeks","4 weeks","6 weeks","8 weeks"],ans:2,rat:"The puerperium period lasts approximately 6 weeks (6 أسابيع)."},
+  {id:180,cat:"Part 2",topic:"Postpartum Adaptation",q:"Lochia rubra normally occurs during:",opts:["Days 10–14 postpartum","Days 3–10 postpartum","First 3–4 days after birth","Weeks 3–6 postpartum"],ans:2,rat:"Lochia rubra occurs during the first 3–4 days after birth (الولادة بعد أيام 4–3 أول)."},
+  {id:181,cat:"Part 2",topic:"Postpartum Adaptation",q:"Lochia serosa is characterized by discharge that is:",opts:["Bright red","Pinkish brown","Creamy white","Dark brown"],ans:1,rat:"Lochia serosa is pinkish brown (للبني مائلة وردية)."},
+  {id:182,cat:"Part 2",topic:"Postpartum Adaptation",q:"Lochia alba is usually:",opts:["Bright red and bloody","Pink and watery","Creamy white or light brown","Yellow and thick"],ans:2,rat:"Lochia alba is creamy white or light brown (فاتح بني أو كريميًا أبيض)."},
+  {id:183,cat:"Part 2",topic:"Postpartum Adaptation",q:"The cervix typically returns to its prepregnant state by:",opts:["2 weeks postpartum","4 weeks postpartum","6 weeks postpartum","8 weeks postpartum"],ans:0,rat:"The cervix typically returns to its prepregnant state by 2 weeks postpartum (الولادة بعد أسبوعين)."},
+  {id:184,cat:"Part 2",topic:"Postpartum Adaptation",q:"After childbirth, the external cervical os appears as:",opts:["Circular opening","Oval opening","Jagged slit-like opening (fish mouth)","Triangular opening"],ans:2,rat:"The external cervical os appears as a jagged slit-like opening (fish mouth) (السمكة فم منتظمة غير مشقوقة فتحة)."},
+  {id:185,cat:"Part 2",topic:"Postpartum Adaptation",q:"Complete healing of an episiotomy without complications may take:",opts:["2–4 weeks","6–8 weeks","4–6 months","1 year"],ans:2,rat:"Complete healing of an episiotomy may take 4–6 months (4–6 أشهر)."},
+  {id:186,cat:"Part 2",topic:"Postpartum Adaptation",q:"Which comfort measure helps reduce perineal pain postpartum?",opts:["Hot packs only","Ice packs and warm water using a peribottle","Strict bed rest","Abdominal massage"],ans:1,rat:"Ice packs and warm water using a peribottle help reduce perineal pain (العجان زجاجة باستخدام الدافئ والماء الثلج كمادات)."},
+  {id:187,cat:"Part 2",topic:"Postpartum Adaptation",q:"Clotting factors remain elevated postpartum for approximately:",opts:["1 week","2–3 weeks","4–6 weeks","8 weeks"],ans:2,rat:"Clotting factors remain elevated postpartum for approximately 4–6 weeks (4–6 أسابيع)."},
+  {id:188,cat:"Part 2",topic:"Postpartum Adaptation",q:"The postpartum hypercoagulable state places the woman at risk for:",opts:["Anemia","Hypertension","Thromboembolism","Diabetes mellitus"],ans:2,rat:"The hypercoagulable state places the woman at risk for Thromboembolism (الجلطات الخثاري الانصمام)."},
+  {id:189,cat:"Part 2",topic:"Postpartum Adaptation",q:"Urinary retention may cause displacement of the uterus:",opts:["To the left side","From the midline to the right","Downward","Posteriorly"],ans:1,rat:"Urinary retention may cause displacement of the uterus from the midline to the right (اليمنى الجهة إلى المنتصف خط من)."},
+  {id:190,cat:"Part 2",topic:"Postpartum Adaptation",q:"Urinary retention is a major cause of:",opts:["Placenta previa","Endometritis","Uterine atony","Preeclampsia"],ans:2,rat:"Urinary retention is a major cause of Uterine atony (الرحم وهن/ارتخاء)."},
+  {id:191,cat:"Part 2",topic:"Postpartum Adaptation",q:"Following delivery of the placenta, levels of estrogen and progesterone:",opts:["Increase rapidly","Remain unchanged","Drop quickly","Double within one week"],ans:2,rat:"Levels of estrogen and progesterone drop quickly after delivery of the placenta (بسرعة تنخفض)."},
+  {id:192,cat:"Part 2",topic:"Postpartum Adaptation",q:"Prolactin is secreted by the:",opts:["Posterior pituitary gland","Anterior pituitary gland","Thyroid gland","Adrenal gland"],ans:1,rat:"Prolactin is secreted by the anterior pituitary gland (الأمامية النخامية الغدة)."},
+  {id:193,cat:"Part 2",topic:"Postpartum Adaptation",q:"Colostrum contains:",opts:["Protein, carbohydrates, and large amounts of fat","Fat only","Protein and carbohydrate but no milk fat","Water only"],ans:2,rat:"Colostrum contains protein and carbohydrate but no milk fat (الحليب دهون دون وكربوهيدرات بروتين)."},
+  {id:194,cat:"Part 2",topic:"Postpartum Adaptation",q:"Breast engorgement occurs because of:",opts:["Decreased blood supply","Infection","Increased blood and lymph supply","Hormone deficiency"],ans:2,rat:"Breast engorgement occurs because of increased blood and lymph supply (واللمف الدم إمدادات زيادة)."},
+  {id:195,cat:"Part 2",topic:"Postpartum Adaptation",q:"During the Taking-In phase, the mother typically:",opts:["Becomes independent in newborn care","Depends on others and relives the birth experience","Assumes full maternal responsibility","Focuses on family relationships"],ans:1,rat:"During the Taking-In phase, the mother depends on others and relives the birth experience (الولادة أحداث وتسترجع الآخرين على تعتمد)."},
+  {id:196,cat:"Part 2",topic:"Postpartum Adaptation",q:"The Taking-Hold phase usually begins:",opts:["Immediately after birth","On the second to third postpartum day","At 2 weeks postpartum","At 6 weeks postpartum"],ans:1,rat:"The Taking-Hold phase usually begins on the second to third postpartum day (الولادة بعد الثالث أو الثاني اليوم في)."},
+  {id:197,cat:"Part 2",topic:"Postpartum Adaptation",q:"A postpartum woman is unable to void. On assessment, the uterus is displaced to the right and feels boggy. The nurse recognizes that the woman is at risk for:",opts:["Urinary stones","Endometritis","Postpartum hemorrhage","Mastitis"],ans:2,rat:"Displaced, boggy uterus due to urinary retention puts the woman at risk for Postpartum hemorrhage (الولادة بعد ما نزيف)."},
+
+  {id:198,cat:"Part 2",topic:"Postpartum Assessment",q:"Approximately one hour after delivery, the uterine fundus should be:",opts:["Soft and below the umbilicus","Firm and at the level of the umbilicus","Deviated to the right","Not palpable"],ans:1,rat:"One hour after delivery, the fundus should be firm and at the level of the umbilicus (السرة مستوى وعلى صلبًا)."},
+  {id:199,cat:"Part 2",topic:"Postpartum Assessment",q:"If the uterus is boggy after delivery, the nurse should:",opts:["Encourage ambulation only","Administer antibiotics","Massage the fundus","Place the mother in Trendelenburg position"],ans:2,rat:"If the uterus is boggy, the nurse should massage the fundus (الرحم قاع بتدليك تقوم)."},
+  {id:200,cat:"Part 2",topic:"Postpartum Assessment",q:"Why should a woman void before fundal assessment?",opts:["To decrease pain","To reduce contractions","A full bladder displaces the uterus and may cause excessive bleeding","To prevent infection"],ans:2,rat:"A full bladder displaces the uterus and may cause excessive bleeding (الرحم تزيح الممتلئة المثانة لأن مفرطًا نزيفًا تسبب وقد)."},
+  {id:201,cat:"Part 2",topic:"Postpartum Assessment",q:"The uterine fundus normally descends by approximately:",opts:["2 cm every day","1 cm every day","3 cm every day","1 cm every week"],ans:1,rat:"The uterine fundus normally descends by approximately 1 cm every day (يوميًا سم 1)."},
+  {id:202,cat:"Part 2",topic:"Postpartum Assessment",q:"Saturating one perineal pad in less than one hour indicates:",opts:["Normal postpartum recovery","Mild uterine cramping","Serious complications that require immediate investigation","Normal lochia rubra"],ans:2,rat:"Saturating one pad in less than one hour indicates serious complications requiring immediate investigation (الفوري التقييم تستدعي خطيرة مضاعفات)."},
+  {id:203,cat:"Part 2",topic:"Postpartum Assessment",q:"A large amount of lochia despite a firm fundus may indicate:",opts:["Uterine atony","Full bladder","Laceration in the birth canal","Normal involution"],ans:2,rat:"A large amount of lochia despite a firm fundus may indicate a laceration in the birth canal (الولادة قناة في تمزق)."},
+  {id:204,cat:"Part 2",topic:"Postpartum Assessment",q:"Foul-smelling lochia usually indicates:",opts:["Normal healing","Retained placenta","Infection","Dehydration"],ans:2,rat:"Foul-smelling lochia usually indicates infection (عدوى)."},
+  {id:205,cat:"Part 2",topic:"Postpartum Assessment",q:"The acronym REEDA is used to assess:",opts:["Breastfeeding success","Newborn adaptation","Episiotomy or perineal laceration","Uterine involution"],ans:2,rat:"REEDA is used to assess episiotomy or perineal laceration (العجان تمزقات أو العجان شق)."},
+  {id:206,cat:"Part 2",topic:"Postpartum Assessment",q:"What does the letter “E” in REEDA stand for?",opts:["Erythema","Edema","Evaluation","Effusion"],ans:1,rat:"E stands for Edema (وذمة)."},
+  {id:207,cat:"Part 2",topic:"Postpartum Assessment",q:"Excessive edema at the episiotomy site can:",opts:["Accelerate healing","Prevent infection","Delay wound healing","Reduce pain"],ans:2,rat:"Excessive edema can delay wound healing (الجرء التئام تؤخر)."},
+  {id:208,cat:"Part 2",topic:"Postpartum Assessment",q:"Which intervention is recommended during the immediate postpartum period to reduce edema?",opts:["Warm compresses","Ice packs","Bed rest","Abdominal massage"],ans:1,rat:"Ice packs are recommended during the immediate postpartum period to reduce edema (الثلج كمادات)."},
+  {id:209,cat:"Part 2",topic:"Postpartum Assessment",q:"To prevent thrombus formation, postpartum women should:",opts:["Avoid walking","Cross legs frequently","Ambulate shortly after delivery","Remain in bed for 48 hours"],ans:2,rat:"To prevent thrombus formation, postpartum women should ambulate shortly after delivery (قصيرة بفترة الولادة بعد المشي)."},
+  {id:210,cat:"Part 2",topic:"Postpartum Assessment",q:"Postpartum women should avoid crossing their legs because it:",opts:["Increases pain","Causes hemorrhage","Increases the risk of thrombus formation","Delays uterine involution"],ans:2,rat:"Crossing legs increases the risk of thrombus formation (الجلطات تكوين خطر يزيد)."},
+  {id:211,cat:"Part 2",topic:"Postpartum Assessment",q:"The “A” in APGAR stands for:",opts:["Alertness","Appearance","Airway","Activity only"],ans:1,rat:"A stands for Appearance (اللون المظهر)."},
+  {id:212,cat:"Part 2",topic:"Postpartum Assessment",q:"Which APGAR component assesses heart rate?",opts:["Appearance","Pulse","Grimace","Respiratory effort"],ans:1,rat:"Pulse assesses heart rate (النبض)."},
+  {id:213,cat:"Part 2",topic:"Postpartum Assessment",q:"The APGAR component “Grimace” refers to:",opts:["Muscle tone","Skin color","Reflex irritability","Respiratory effort"],ans:2,rat:"Grimace refers to reflex irritability (للمنبهات المنعكس/الاستجابة التهيج)."},
+  {id:214,cat:"Part 2",topic:"Postpartum Assessment",q:"Which APGAR component evaluates muscle tone?",opts:["Appearance","Pulse","Activity","Respiratory effort"],ans:2,rat:"Activity evaluates muscle tone (النشاط)."},
+  {id:215,cat:"Part 2",topic:"Postpartum Assessment",q:"A postpartum woman has a firm fundus but continues to have heavy vaginal bleeding. What should the nurse suspect?",opts:["Uterine atony","Full bladder","Birth canal laceration","Normal lochia"],ans:2,rat:"Heavy bleeding despite a firm fundus suggests a birth canal laceration (الولادة قناة في تمزق)."},
+  {id:216,cat:"Part 2",topic:"Postpartum Assessment",q:"A postpartum woman saturates one pad in 30 minutes and passes large clots. The nurse’s priority action is to:",opts:["Reassure the patient","Document findings only","Investigate immediately for complications","Encourage ambulation"],ans:2,rat:"Saturating one pad in 30 minutes and passing large clots requires immediate investigation for complications (مضاعفات وجود من فورًا التحقق)."},
+  {id:217,cat:"Part 2",topic:"Postpartum Assessment",q:"During newborn assessment, the nurse evaluates color, heart rate, reflex irritability, muscle tone, and respiratory effort. Which scoring system is being used?",opts:["Bishop score","Glasgow Coma Scale","APGAR score","Ballard score"],ans:2,rat:"This describes the APGAR score (أبغار مقياس)."},
+
+  {id:218,cat:"Part 2",topic:"PPH & Infections",q:"Postpartum hemorrhage (PPH) after vaginal birth is defined as blood loss greater than:",opts:["250 mL","400 mL","500 mL","1000 mL"],ans:2,rat:"PPH after vaginal birth is blood loss > 500 mL (مل 500)."},
+  {id:219,cat:"Part 2",topic:"PPH & Infections",q:"Postpartum hemorrhage after cesarean birth is defined as blood loss greater than:",opts:["500 mL","750 mL","1000 mL","1500 mL"],ans:2,rat:"PPH after cesarean birth is blood loss > 1000 mL (مل 1000)."},
+  {id:220,cat:"Part 2",topic:"PPH & Infections",q:"A major obstetric hemorrhage is defined as blood loss of:",opts:["More than 500 mL","More than 1000 mL","1500–2500 mL or requiring more than 5 units of blood","More than 3000 mL"],ans:2,rat:"Major obstetric hemorrhage is 1500–2500 mL or > 5 units of blood (5 من لأكثر الحاجة أو مل 2500 إلى 1500 من)."},
+  {id:221,cat:"Part 2",topic:"PPH & Infections",q:"Blood loss occurring within 24 hours after birth is called:",opts:["Late postpartum hemorrhage","Primary (early) postpartum hemorrhage","Secondary hemorrhage","Chronic hemorrhage"],ans:1,rat:"Blood loss within 24 hours is Primary (early) postpartum hemorrhage (المبكر الأولي الولادة بعد ما نزيف)."},
+  {id:222,cat:"Part 2",topic:"PPH & Infections",q:"Delayed postpartum hemorrhage occurs:",opts:["During the first 24 hours","Within 48 hours","From 24 hours to 12 weeks after birth","After 6 months"],ans:2,rat:"Delayed postpartum hemorrhage occurs from 24 hours to 12 weeks after birth (الولادة بعد أسبوعًا 12 إلى ساعة 24 من)."},
+  {id:223,cat:"Part 2",topic:"PPH & Infections",q:"The appropriate intervention for uterine atony is:",opts:["Surgical repair","Massage and oxytocics","Blood products","Bed rest only"],ans:1,rat:"The appropriate intervention for uterine atony is massage and oxytocics (للرحم المقبضة والأدوية التدليك)."},
+  {id:224,cat:"Part 2",topic:"PPH & Infections",q:"Retained placental tissue is managed by:",opts:["Surgical repair only","Evacuation and oxytocics","Compression stockings","Ice packs"],ans:1,rat:"Retained placental tissue is managed by evacuation and oxytocics (للرحم المقبضة والأدوية الإخلاء)."},
+  {id:225,cat:"Part 2",topic:"PPH & Infections",q:"Lacerations or hematoma causing PPH require:",opts:["Uterine massage","Blood transfusion only","Surgical repair","Oxytocin only"],ans:2,rat:"Lacerations or hematoma causing PPH require surgical repair (الجراحي الإصلاح)."},
+  {id:226,cat:"Part 2",topic:"PPH & Infections",q:"The appropriate treatment for bleeding disorders (thrombin) is:",opts:["Oxytocin","Surgical repair","Blood products","Antibiotics"],ans:2,rat:"The appropriate treatment for bleeding disorders is blood products (الدم منتجات)."},
+  {id:227,cat:"Part 2",topic:"PPH & Infections",q:"Uterine inversion caused by excessive cord traction should be treated by:",opts:["Hysterectomy","Surgical repair","Gentle replacement of uterus and oxytocics","Ice packs"],ans:2,rat:"Uterine inversion should be treated by gentle replacement of uterus and oxytocics (للرحم المقبضة الأدوية وإعطاء بلطف الرحم إعادة)."},
+  {id:228,cat:"Part 2",topic:"PPH & Infections",q:"To prevent venous stasis, postpartum women should:",opts:["Remain in bed","Ambulate and perform leg exercises","Cross their legs frequently","Avoid activity"],ans:1,rat:"To prevent venous stasis, women should ambulate and perform leg exercises (الساق تمارين وأداء المشي)."},
+  {id:229,cat:"Part 2",topic:"PPH & Infections",q:"Dorsi/plantar flexion exercises are recommended to:",opts:["Increase muscle strength","Reduce edema","Promote venous return","Reduce pain"],ans:2,rat:"Dorsi/plantar flexion exercises promote venous return (الوريدي العودة تعزيز)."},
+  {id:230,cat:"Part 2",topic:"PPH & Infections",q:"Postpartum infection is defined as a temperature of:",opts:["37°C or higher","37.5°C or higher","38°C or higher","39°C or higher"],ans:2,rat:"Postpartum infection is defined as a temperature of 38°C or higher (38° أكثر أو م)."},
+  {id:231,cat:"Part 2",topic:"PPH & Infections",q:"Postpartum infection occurs more frequently after:",opts:["Vaginal birth","Cesarean birth","Water birth","Home birth"],ans:1,rat:"Postpartum infection occurs more frequently after cesarean birth (القيصرية الولادة)."},
+  {id:232,cat:"Part 2",topic:"PPH & Infections",q:"Which of the following is a cause of postpartum infection?",opts:["Placenta previa","Preeclampsia","Mastitis","Polyhydramnios"],ans:2,rat:"Mastitis is a cause of postpartum infection (الثدي التهاب)."},
+  {id:233,cat:"Part 2",topic:"PPH & Infections",q:"Approximately what percentage of women experience postpartum blues?",opts:["20%","50%","80%","100%"],ans:2,rat:"Approximately 80% of women experience postpartum blues (80٪)."},
+  {id:234,cat:"Part 2",topic:"PPH & Infections",q:"Postpartum blues usually peak on:",opts:["Days 1 and 2","Days 2 and 3","Days 4 and 5","Days 7 and 8"],ans:2,rat:"Postpartum blues usually peak on days 4 and 5 (والخامس الرابع اليوم)."},
+  {id:235,cat:"Part 2",topic:"PPH & Infections",q:"Postpartum blues usually resolve by:",opts:["Day 3","Day 5","Day 10","Week 6"],ans:2,rat:"Postpartum blues usually resolve by day 10 (العاشر اليوم)."},
+  {id:236,cat:"Part 2",topic:"PPH & Infections",q:"Unlike postpartum blues, postpartum depression:",opts:["Resolves spontaneously","Does not affect mood","Worsens over time and does not go away on its own","Lasts only 2 days"],ans:2,rat:"Postpartum depression worsens over time and does not go away on its own (تلقائيًا يختفي ولا الوقت مع سوءًا يزداد)."},
+  {id:237,cat:"Part 2",topic:"PPH & Infections",q:"A woman is 5 days postpartum and complains of mood swings, tearfulness, fatigue, and increased sensitivity. She is still able to care for her baby. The nurse recognizes this condition as:",opts:["Postpartum psychosis","Postpartum depression","Postpartum blues","Anxiety disorder"],ans:2,rat:"These symptoms indicate postpartum blues (الولادة بعد ما كآبة)."},
+
+  {id:238,cat:"Part 2",topic:"Menstrual Disorders",q:"Amenorrhea is defined as:",opts:["Painful menstruation","Heavy menstrual bleeding","Absence of menses or menstrual bleeding","Irregular menstruation"],ans:2,rat:"Amenorrhea is the absence of menses or menstrual bleeding (الحيض نزيف أو الشهرية الدورة غياب)."},
+  {id:239,cat:"Part 2",topic:"Menstrual Disorders",q:"Amenorrhea is classified as primary or secondary based on:",opts:["Severity of symptoms","Age of menopause","Occurrence before or after menarche","Presence of pain"],ans:2,rat:"Amenorrhea is classified based on occurrence before or after menarche (البلوغ بعد أو قبل حدوثه)."},
+  {id:240,cat:"Part 2",topic:"Menstrual Disorders",q:"Secondary amenorrhea is defined as absence of menses for how long in a previously menstruating woman?",opts:["1 month","2 months","3 months","12 months"],ans:2,rat:"Secondary amenorrhea is absence of menses for 3 months in a previously menstruating woman (أشهر ثلاثة)."},
+  {id:241,cat:"Part 2",topic:"Menstrual Disorders",q:"Which of the following is considered a common cause of amenorrhea?",opts:["Hypertension","Pregnancy","Asthma","Appendicitis"],ans:1,rat:"Pregnancy is a common cause of amenorrhea (الحمل)."},
+  {id:242,cat:"Part 2",topic:"Menstrual Disorders",q:"The principal cause of primary dysmenorrhea is:",opts:["Estrogen deficiency","Ovarian cysts","Prostaglandins released from the endometrium","Fibroids"],ans:2,rat:"The principal cause of primary dysmenorrhea is prostaglandins released from the endometrium (الرحم بطانة من المنطلقة البروستاغلاندينات)."},
+  {id:243,cat:"Part 2",topic:"Menstrual Disorders",q:"Primary dysmenorrhea usually starts:",opts:["After menstruation ends","Just before the onset of menses","Mid-cycle","One week after menstruation"],ans:1,rat:"Primary dysmenorrhea usually starts just before the onset of menses (مباشرة الحيض بدء قبل)."},
+  {id:244,cat:"Part 2",topic:"Menstrual Disorders",q:"Primary dysmenorrhea commonly begins during:",opts:["Menopause","Childhood","Adolescence after ovulatory cycles are established","Pregnancy"],ans:2,rat:"Primary dysmenorrhea commonly begins during adolescence after ovulatory cycles are established (الإباضة انتظام بعد المراهقة)."},
+  {id:245,cat:"Part 2",topic:"Menstrual Disorders",q:"Heavy menstrual bleeding (HMB) is defined as:",opts:["Bleeding after menopause","Excessive bleeding in amount or duration during normal menstruation","Spotting between cycles","Painful menstruation"],ans:1,rat:"HMB is excessive bleeding in amount or duration during normal menstruation (المدة أو الكمية في مفرط نزيف الطبيعي الحيض أثناء)."},
+  {id:246,cat:"Part 2",topic:"Menstrual Disorders",q:"The most common causes of heavy menstrual bleeding are:",opts:["PCOS and endometriosis","Leiomyomas and adenomyosis","PID and candidiasis","Gonorrhea and BV"],ans:1,rat:"The most common causes of HMB are Leiomyomas and adenomyosis (العضلي الرحمي البطاني والانتباذ الليفية الأورام)."},
+  {id:247,cat:"Part 2",topic:"Menstrual Disorders",q:"First-line therapy for heavy menstrual bleeding includes:",opts:["Antibiotics","Surgery","Combined oral contraceptives or LNG-IUD","Hysterectomy"],ans:2,rat:"First-line therapy includes Combined oral contraceptives or LNG-IUD (الهرموني اللولب أو المركبة الفموية الحمل موانع)."},
+  {id:248,cat:"Part 2",topic:"Menstrual Disorders",q:"Abnormal uterine bleeding (AUB) is abnormal in:",opts:["Frequency only","Duration only","Volume only","Frequency, duration, regularity, and/or volume"],ans:3,rat:"AUB is abnormal in frequency, duration, regularity, and/or volume (الحجم أو الانتظام أو المدة أو التواتر)."},
+  {id:249,cat:"Part 2",topic:"Menstrual Disorders",q:"Which condition is a typical cause of anovulatory AUB?",opts:["Endometriosis","PCOS","Fibroids","Cervicitis"],ans:1,rat:"PCOS is a typical cause of anovulatory AUB (المبايض تكيس متلازمة)."},
+  {id:250,cat:"Part 2",topic:"Menstrual Disorders",q:"PCOS is characterized by:",opts:["Amenorrhea only","Obesity only","Menstrual dysfunction, hyperandrogenism, and ovulatory disruption","Pelvic pain only"],ans:2,rat:"PCOS is characterized by menstrual dysfunction, hyperandrogenism, and ovulatory disruption (والإباضة واضطراب الأندروجين فرط الدورة اضطراب)."},
+  {id:251,cat:"Part 2",topic:"Menstrual Disorders",q:"The three classic features of PCOS are:",opts:["Amenorrhea, infertility, diabetes","Hirsutism, irregular menstrual cycles, and obesity","Pelvic pain, dyspareunia, infertility","Acne, headache, hypertension"],ans:1,rat:"The three classic features of PCOS are hirsutism, irregular menstrual cycles, and obesity (والسمنة الدورة انتظام وعدم الشعرانية)."},
+  {id:252,cat:"Part 2",topic:"Menstrual Disorders",q:"Acanthosis nigricans in PCOS is a marker of:",opts:["Hypertension","Hyperthyroidism","Insulin resistance","Anemia"],ans:2,rat:"Acanthosis nigricans is a marker of insulin resistance (الإنسولين مقاومة)."},
+  {id:253,cat:"Part 2",topic:"Menstrual Disorders",q:"A waist-to-hip ratio of 0.85 or more indicates:",opts:["Normal weight","Underweight","Abdominal obesity","Osteoporosis"],ans:2,rat:"A waist-to-hip ratio of 0.85 or more indicates abdominal obesity (البطنية السمنة)."},
+  {id:254,cat:"Part 2",topic:"Menstrual Disorders",q:"Classic symptoms of endometriosis include:",opts:["Amenorrhea and obesity","Urinary frequency and dysuria","Progressive dysmenorrhea and deep dyspareunia","Fever and discharge"],ans:2,rat:"Classic symptoms of endometriosis include progressive dysmenorrhea and deep dyspareunia (العميق الجماع وعسر التدريجي الطمث عسر)."},
+  {id:255,cat:"Part 2",topic:"Menstrual Disorders",q:"Women with endometriosis commonly experience:",opts:["Hyperthyroidism","Infertility","Hypertension","Diabetes mellitus"],ans:1,rat:"Women with endometriosis commonly experience infertility (العقم)."},
+  {id:256,cat:"Part 2",topic:"Menstrual Disorders",q:"The gold standard for diagnosis of bacterial vaginosis is:",opts:["Ultrasound","Culture","Gram stain with Nugent scoring system","CBC"],ans:2,rat:"The gold standard for diagnosis of BV is Gram stain with Nugent scoring system (نوجنت نظام مع غرام صبغة)."},
+  {id:257,cat:"Part 2",topic:"Menstrual Disorders",q:"The typical vaginal discharge in vulvovaginal candidiasis is:",opts:["Thin gray discharge","Green frothy discharge","Thick, white, curd-like discharge","Bloody discharge"],ans:2,rat:"The typical discharge in vulvovaginal candidiasis is thick, white, curd-like (الجبن تشبه بيضاء سميكة إفرازات)."},
+  {id:258,cat:"Part 2",topic:"Menstrual Disorders",q:"The oral medication used for treatment of vulvovaginal candidiasis is:",opts:["Metronidazole","Doxycycline","Fluconazole (Diflucan)","Ceftriaxone"],ans:2,rat:"The oral medication used is Fluconazole (Diflucan) (ديفلوكان فلوكونازول)."},
+  {id:259,cat:"Part 2",topic:"Menstrual Disorders",q:"The preferred test for diagnosis of gonorrhea is:",opts:["Gram stain","Culture only","Nucleic acid amplification test (NAAT)","Pap smear"],ans:2,rat:"The preferred test for diagnosis of gonorrhea is Nucleic acid amplification test (NAAT) (النووي الحمض تضخيم اختبار)."},
+
+  {id:260,cat:"Part 2",topic:"Menopause & Breast",q:"The decrease in inhibin release after menopause eventually results in:",opts:["Decreased FSH levels","Increased estrogen levels","Sustained elevation of FSH levels","Increased progesterone levels"],ans:2,rat:"The decrease in inhibin release results in sustained elevation of FSH levels (مستوى في مستمر ارتفاع FSH)."},
+  {id:261,cat:"Part 2",topic:"Menopause & Breast",q:"Elevated FSH levels stabilize approximately how long after the final menstrual period?",opts:["6 months","12 months","24 months","36 months"],ans:2,rat:"Elevated FSH levels stabilize approximately 24 months after the final menstrual period (24 شهرًا)."},
+  {id:262,cat:"Part 2",topic:"Menopause & Breast",q:"After menopause, the ovaries typically become:",opts:["Enlarged and tender","Small and not palpable","Cystic and enlarged","Painful on examination"],ans:1,rat:"After menopause, the ovaries typically become small and not palpable (بالفحص محسوسة وغير صغيرة)."},
+  {id:263,cat:"Part 2",topic:"Menopause & Breast",q:"During the postmenopausal period, the cervix:",opts:["Increases mucus production","Enlarges in size","Decreases in size and produces less mucus","Becomes hyperactive"],ans:2,rat:"During the postmenopausal period, the cervix decreases in size and produces less mucus (المخاط من أقل كمية وينتج حجمه يقل)."},
+  {id:264,cat:"Part 2",topic:"Menopause & Breast",q:"The conclusion of the late menopausal transition phase is marked by:",opts:["First hot flash","Elevated FSH","Final menstrual period (FMP)","Vaginal atrophy"],ans:2,rat:"The conclusion of the late menopausal transition phase is marked by the Final menstrual period (FMP) (شهرية دورة آخر)."},
+  {id:265,cat:"Part 2",topic:"Menopause & Breast",q:"Women in the late menopausal transition stage are usually amenorrheic for:",opts:["30 days or more","60 days or more","90 days only","120 days or more"],ans:1,rat:"Women in the late menopausal transition stage are usually amenorrheic for 60 days or more (60 أكثر أو يومًا)."},
+  {id:266,cat:"Part 2",topic:"Menopause & Breast",q:"The late menopausal transition stage usually lasts:",opts:["3–6 months","6–12 months","1–3 years","5 years"],ans:2,rat:"The late menopausal transition stage usually lasts 1–3 years (سنوات 3 إلى سنة من)."},
+  {id:267,cat:"Part 2",topic:"Menopause & Breast",q:"A common symptom during the late menopausal transition is:",opts:["Hypertension","Headache only","Vasomotor symptoms","Hyperglycemia"],ans:2,rat:"A common symptom during the late menopausal transition is vasomotor symptoms (الساخنة الهبات الدموية الأوعية انقباض أعراض)."},
+  {id:268,cat:"Part 2",topic:"Menopause & Breast",q:"At least half of postmenopausal women experience:",opts:["Osteoporosis","Depression","Genitourinary syndrome symptoms","Heart disease"],ans:2,rat:"At least half of postmenopausal women experience genitourinary syndrome symptoms (التناسلي البولي الجهاز متلازمة أعراض)."},
+  {id:269,cat:"Part 2",topic:"Menopause & Breast",q:"The vaginal environment during menopause changes from:",opts:["Alkaline to acidic","Acidic to alkaline","Neutral to acidic","Neutral to alkaline"],ans:1,rat:"The vaginal environment during menopause changes from acidic to alkaline (قلوية إلى حمضية)."},
+  {id:270,cat:"Part 2",topic:"Menopause & Breast",q:"Women with genitourinary syndrome commonly report:",opts:["Heavy bleeding","Fever and chills","Vaginal dryness, itching, and dyspareunia","Pelvic mass"],ans:2,rat:"Women with genitourinary syndrome commonly report vaginal dryness, itching, and dyspareunia (الجماع أثناء وألم المهبل وحكة جفاف)."},
+  {id:271,cat:"Part 2",topic:"Menopause & Breast",q:"Vasomotor symptoms are characterized by:",opts:["Vaginal bleeding","Flushing, sweating, and sensation of heat","Pelvic pain","Urinary urgency"],ans:1,rat:"Vasomotor symptoms are characterized by flushing, sweating, and sensation of heat (بالحرارة وإحساس وتعرق احمرار)."},
+  {id:272,cat:"Part 2",topic:"Menopause & Breast",q:"A single hot flash usually lasts:",opts:["10–15 minutes","20 minutes","1–5 minutes","30 minutes"],ans:2,rat:"A single hot flash usually lasts 1–5 minutes (دقائق 5 إلى دقيقة من)."},
+  {id:273,cat:"Part 2",topic:"Menopause & Breast",q:"Women with low BMI experience:",opts:["Fewer hot flashes","More hot flashes","No symptoms","Less sweating"],ans:1,rat:"Women with low BMI experience more hot flashes (أكثر ساخنة هبات)."},
+  {id:274,cat:"Part 2",topic:"Menopause & Breast",q:"The most effective treatment for vasomotor symptoms and vaginal atrophy is:",opts:["Antibiotics","Exercise only","Hormone therapy (HT)","Surgery"],ans:2,rat:"The most effective treatment is Hormone therapy (HT) (الهرموني العلاج)."},
+  {id:275,cat:"Part 2",topic:"Menopause & Breast",q:"Which of the following is a contraindication to hormone therapy?",opts:["Smoking","Controlled hypertension","History of deep vein thrombosis","Diabetes mellitus"],ans:2,rat:"A history of deep vein thrombosis is a contraindication to hormone therapy (العميق الوريدي للخثار مرضي تاريخ)."},
+  {id:276,cat:"Part 2",topic:"Menopause & Breast",q:"Smoking is considered:",opts:["Absolute contraindication to HT","Not a contraindication to hormone therapy","Indication for HT","A reason to stop menopause treatment"],ans:1,rat:"Smoking is not a contraindication to hormone therapy (الهرموني للعلاج مانعًا ليس)."},
+  {id:277,cat:"Part 2",topic:"Menopause & Breast",q:"The best prevention for breast engorgement includes:",opts:["Delaying breastfeeding","Formula feeding","Early and unrestricted breastfeeding","Stopping breastfeeding"],ans:2,rat:"The best prevention for breast engorgement includes early and unrestricted breastfeeding (قيود وبدون مبكرًا الرضاعة بدء)."},
+  {id:278,cat:"Part 2",topic:"Menopause & Breast",q:"The drug of choice for acute mastitis is:",opts:["Ceftriaxone","Amoxicillin","Dicloxacillin","Metronidazole"],ans:2,rat:"The drug of choice for acute mastitis is Dicloxacillin (ديكلوكساسيلين)."},
+  {id:279,cat:"Part 2",topic:"Menopause & Breast",q:"Persistence of a nipple ulcer despite treatment requires:",opts:["More analgesics","Warm compresses","Biopsy to exclude malignancy","Stopping breastfeeding permanently"],ans:2,rat:"Persistence of a nipple ulcer despite treatment requires biopsy to exclude malignancy (الخبيث الورم لاستبعاد خزعة أخذ)."}
+];
+
+// ============ STATE ============
+const TOTAL_QUESTIONS = QUESTIONS.length;
+let currentIdx = 0;
+let userAnswers = {};
+let isShuffled = false;
+let questionOrder = [...Array(TOTAL_QUESTIONS).keys()];
+let audioEnabled = false;
+let visualEnabled = true;
+let stressEnabled = false;
+let stressTimer = null;
+let stressTimeLeft = 30;
+let gamingMode = false;
+let xp = 0, streak = 0, combo = 1;
+let achievements = [
+  {id:'first',icon:'fa-flag',name:'First Answer',unlocked:false},
+  {id:'streak3',icon:'fa-fire',name:'3 Streak',unlocked:false},
+  {id:'streak5',icon:'fa-bolt',name:'5 Streak',unlocked:false},
+  {id:'streak10',icon:'fa-rocket',name:'10 Streak',unlocked:false},
+  {id:'correct50',icon:'fa-star',name:'50 Correct',unlocked:false},
+  {id:'correct100',icon:'fa-crown',name:'100 Correct',unlocked:false},
+  {id:'gamer',icon:'fa-gamepad',name:'Gamer Mode',unlocked:false},
+  {id:'speed',icon:'fa-stopwatch',name:'Speed Demon',unlocked:false},
+  {id:'scholar',icon:'fa-book',name:'Scholar',unlocked:false},
+];
+
+// ============ INIT APP ============
+function initApp(){
+  renderBackgroundSelector();
+  renderAchievements();
+  renderQuestion();
+  initBackgrounds();
+  document.getElementById('statTotal').textContent = TOTAL_QUESTIONS;
+  showToast('Welcome to AMER-OB-CRUSHER! ' + TOTAL_QUESTIONS + ' MCQs ready.', 'info');
+}
+
+// ============ MODAL CONTROLS ============
+function toggleTutorial(){ document.getElementById('tutorial').classList.toggle('show'); }
+function openCustomModal(){ document.getElementById('customModal').classList.add('show'); }
+function closeCustomModal(){ document.getElementById('customModal').classList.remove('show'); }
+function openReviewMode(){
+  const content = document.getElementById('reviewContent');
+  content.innerHTML = '';
+  QUESTIONS.forEach(q => {
+    let optsHtml = '';
+    q.opts.forEach((opt, i) => {
+      optsHtml += `<div class="review-opt ${i === q.ans ? 'correct' : ''}">${String.fromCharCode(65 + i)}. ${opt}</div>`;
+    });
+    content.innerHTML += `
+      <div class="review-item">
+        <div class="review-q-meta">
+          <span class="meta-chip chip-cat">${q.cat}</span>
+          <span class="meta-chip chip-topic">${q.topic}</span>
+          <span class="meta-chip chip-q">Q ${q.id}</span>
+        </div>
+        <h4>${q.q}</h4>
+        <div>${optsHtml}</div>
+        <div class="review-rat"><i class="fa-solid fa-lightbulb"></i> ${q.rat}</div>
+      </div>
+    `;
+  });
+  document.getElementById('reviewScreen').classList.add('show');
+}
+function closeReviewMode(){ document.getElementById('reviewScreen').classList.remove('show'); }
+
+// ============ CUSTOM QUIZ LOGIC ============
+function startCustomQuiz(num){
+  let pool = [...Array(TOTAL_QUESTIONS).keys()];
+  pool = shuffleArray(pool);
+  questionOrder = pool.slice(0, num);
+  userAnswers = {};
+  currentIdx = 0;
+  isShuffled = false; // Custom quiz can have its own shuffle state, but we'll leave the main shuffle button to handle re-shuffling
+  document.getElementById('customModal').classList.remove('show');
+  document.getElementById('resultsScreen').classList.remove('show');
+  document.querySelector('.main-grid').style.display = '';
+  document.querySelector('.control-panel').style.display = '';
+  document.getElementById('statTotal').textContent = num;
+  renderQuestion();
+  showToast(`Custom quiz started: ${num} questions. Good luck!`, 'info');
+}
+
+// ============ RENDER QUESTION ============
+function renderQuestion(){
+  const activeTotal = questionOrder.length;
+  const realIdx = questionOrder[currentIdx];
+  const q = QUESTIONS[realIdx];
+  
+  document.getElementById('quizMeta').innerHTML = `
+    <span class="meta-chip chip-cat"><i class="fa-solid fa-tag"></i> ${q.cat}</span>
+    <span class="meta-chip chip-topic"><i class="fa-solid fa-bookmark"></i> ${q.topic}</span>
+    <span class="meta-chip chip-q"><i class="fa-solid fa-hashtag"></i> Q ${q.id}/${TOTAL_QUESTIONS}</span>
+  `;
+  
+  document.getElementById('qNumber').textContent = `QUESTION ${currentIdx + 1} OF ${activeTotal}`;
+  document.getElementById('qText').textContent = q.q;
+  
+  let optIndices = q.opts.map((_,i)=>i);
+  if(isShuffled){
+    optIndices = shuffleArray(optIndices);
+  }
+  
+  const optionsEl = document.getElementById('options');
+  optionsEl.innerHTML = '';
+  optIndices.forEach((oi, displayIdx) => {
+    const opt = document.createElement('div');
+    opt.className = 'option';
+    opt.dataset.oi = oi;
+    opt.innerHTML = `
+      <div class="opt-letter">${String.fromCharCode(65 + displayIdx)}</div>
+      <div class="opt-text">${q.opts[oi]}</div>
+      <div class="option-actions">
+        <button class="opt-action hi" onclick="event.stopPropagation();highlightOption(this.parentElement.parentElement)" title="Highlight"><i class="fa-solid fa-highlighter"></i></button>
+        <button class="opt-action el" onclick="event.stopPropagation();eliminateOption(this.parentElement.parentElement)" title="Eliminate"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    `;
+    opt.onclick = () => selectAnswer(oi, opt);
+    
+    if(userAnswers[realIdx] !== undefined){
+      if(oi === q.ans) opt.classList.add('correct');
+      if(oi === userAnswers[realIdx] && userAnswers[realIdx] !== q.ans) opt.classList.add('wrong');
+      opt.style.pointerEvents = 'none';
+    }
+    optionsEl.appendChild(opt);
+  });
+  
+  const ratBox = document.getElementById('rationaleBox');
+  if(userAnswers[realIdx] !== undefined){
+    ratBox.classList.add('show');
+    document.getElementById('ratText').textContent = q.rat;
+    showFeedback(userAnswers[realIdx] === q.ans);
+  } else {
+    ratBox.classList.remove('show');
+    document.getElementById('feedbackBar').classList.remove('show');
+  }
+  
+  document.getElementById('prevBtn').disabled = currentIdx === 0;
+  document.getElementById('nextBtn').disabled = currentIdx === activeTotal - 1;
+  document.getElementById('navProgress').textContent = `Question ${currentIdx + 1} of ${activeTotal}`;
+  
+  const answered = Object.keys(userAnswers).length;
+  let realCorrect = 0, realWrong = 0;
+  for(let i in userAnswers){
+    if(userAnswers[i] === QUESTIONS[i].ans) realCorrect++;
+    else realWrong++;
+  }
+  document.getElementById('statAnswered').textContent = `${answered}/${activeTotal}`;
+  document.getElementById('statCorrect').textContent = realCorrect;
+  document.getElementById('statWrong').textContent = realWrong;
+  document.getElementById('statAcc').textContent = answered > 0 ? Math.round(realCorrect/answered*100) + '%' : '0%';
+  document.getElementById('progressFill').style.width = (answered/activeTotal*100) + '%';
+  
+  if(stressEnabled){
+    startStressTimer();
+  } else {
+    stopStressTimer();
+  }
+}
+
+// ============ SELECT ANSWER ============
+function selectAnswer(selectedIdx, optEl){
+  const realIdx = questionOrder[currentIdx];
+  const q = QUESTIONS[realIdx];
+  if(userAnswers[realIdx] !== undefined) return;
+  
+  userAnswers[realIdx] = selectedIdx;
+  
+  const allOpts = document.querySelectorAll('.option');
+  allOpts.forEach(o => {
+    o.style.pointerEvents = 'none';
+    const oi = parseInt(o.dataset.oi);
+    if(oi === q.ans) o.classList.add('correct');
+    if(oi === selectedIdx && selectedIdx !== q.ans) o.classList.add('wrong');
+  });
+  
+  const isCorrect = selectedIdx === q.ans;
+  
+  document.getElementById('rationaleBox').classList.add('show');
+  document.getElementById('ratText').textContent = q.rat;
+  
+  showFeedback(isCorrect);
+  
+  const card = document.getElementById('quizCard');
+  if(isCorrect){
+    card.classList.add('correct-flash');
+    setTimeout(() => card.classList.remove('correct-flash'), 600);
+    if(visualEnabled) celebrate('CORRECT!');
+    playSound('correct');
+  } else {
+    card.classList.add('wrong-flash');
+    setTimeout(() => card.classList.remove('wrong-flash'), 600);
+    playSound('wrong');
+  }
+  
+  if(gamingMode){
+    if(isCorrect){
+      streak++;
+      combo = Math.min(combo + 1, 10);
+      const earned = 10 * combo;
+      xp += earned;
+      updateHUD();
+      checkAchievements();
+      if(visualEnabled) showToast(`+${earned} XP · Combo x${combo}!`, 'success');
+    } else {
+      streak = 0;
+      combo = 1;
+      updateHUD();
+    }
+  }
+  
+  setTimeout(() => renderQuestion(), 100);
+  checkAchievements();
+}
+
+function showFeedback(isCorrect){
+  const fb = document.getElementById('feedbackBar');
+  fb.className = 'feedback-bar show ' + (isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = isCorrect 
+    ? '<i class="fa-solid fa-circle-check"></i> Correct! Well done.'
+    : '<i class="fa-solid fa-circle-xmark"></i> Incorrect — see the rationale below.';
+}
+
+// ============ HIGHLIGHT & ELIMINATE ============
+function highlightOption(optEl){ optEl.classList.toggle('highlighted'); }
+function eliminateOption(optEl){
+  if(optEl.classList.contains('correct') || optEl.classList.contains('wrong')) return;
+  optEl.classList.toggle('eliminated');
+}
+
+// ============ NAVIGATION ============
+function nextQuestion(){
+  if(currentIdx < questionOrder.length - 1){ currentIdx++; renderQuestion(); }
+}
+function prevQuestion(){
+  if(currentIdx > 0){ currentIdx--; renderQuestion(); }
+}
+
+// ============ SHUFFLE ============
+function shuffleQuestions(){
+  isShuffled = !isShuffled;
+  if(isShuffled){
+    questionOrder = shuffleArray(questionOrder);
+    showToast('Questions & answers shuffled!', 'info');
+  } else {
+    // Restores order based on the current active pool size
+    // If custom quiz, it restores to the first N of the full list. To keep it simple, we'll just shuffle back if it was a custom, or restore full if it was full.
+    // Actually, better to just shuffle the current pool again if they turn it off? No, turning off should restore sequential.
+    // Let's just restore the first N items sequentially.
+    const currentLength = questionOrder.length;
+    questionOrder = [...Array(TOTAL_QUESTIONS).keys()].slice(0, currentLength);
+    showToast('Order restored.', 'info');
+  }
+  currentIdx = 0;
+  userAnswers = {}; // Reset answers on shuffle to avoid index mismatch
+  renderQuestion();
+}
+function shuffleArray(arr){
+  const a = [...arr];
+  for(let i = a.length-1; i > 0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+// ============ FULLSCREEN ============
+function toggleFullscreen(){
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen().catch(()=>{});
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+// ============ FOCUS MODE ============
+function toggleFocus(){
+  document.body.classList.toggle('focus-mode');
+  showToast(document.body.classList.contains('focus-mode') ? 'Focus mode ON' : 'Focus mode OFF', 'info');
+}
+
+// ============ TIME STRESS ============
+function toggleTimeStress(){
+  stressEnabled = !stressEnabled;
+  const btn = event.currentTarget;
+  btn.classList.toggle('active');
+  document.getElementById('stressBar').classList.toggle('show', stressEnabled);
+  document.getElementById('stressText').classList.toggle('show', stressEnabled);
+  if(stressEnabled){
+    startStressTimer();
+    showToast('Time Stress ON — 30s per question!', 'error');
+  } else {
+    stopStressTimer();
+    showToast('Time Stress OFF', 'info');
+  }
+}
+function startStressTimer(){
+  stopStressTimer();
+  stressTimeLeft = 30;
+  updateStress();
+  stressTimer = setInterval(()=>{
+    stressTimeLeft--;
+    updateStress();
+    if(stressTimeLeft <= 0){
+      stopStressTimer();
+      const realIdx = questionOrder[currentIdx];
+      if(userAnswers[realIdx] === undefined){
+        userAnswers[realIdx] = -1;
+        showToast('Time up! Moving to next question.', 'error');
+        playSound('wrong');
+        setTimeout(()=>nextQuestion(), 1000);
+      }
+    }
+  }, 1000);
+}
+function updateStress(){
+  const pct = (stressTimeLeft / 30) * 100;
+  document.getElementById('stressFill').style.width = pct + '%';
+  document.getElementById('stressText').textContent = `⏱ ${stressTimeLeft}s remaining`;
+}
+function stopStressTimer(){
+  if(stressTimer){clearInterval(stressTimer);stressTimer=null;}
+}
+
+// ============ GAMING MODE ============
+function toggleGaming(){
+  gamingMode = !gamingMode;
+  document.body.classList.toggle('gaming-mode');
+  const btn = event.currentTarget;
+  btn.classList.toggle('active');
+  if(gamingMode){
+    unlockAchievement('gamer');
+    showToast('Gaming Mode ON — Earn XP & streaks!', 'success');
+  } else {
+    showToast('Gaming Mode OFF', 'info');
+  }
+  updateHUD();
+}
+function updateHUD(){
+  document.getElementById('hudXP').textContent = xp;
+  document.getElementById('hudStreak').textContent = streak;
+  document.getElementById('hudCombo').textContent = 'x' + combo;
+}
+
+// ============ AUDIO ============
+function toggleAudio(){
+  audioEnabled = !audioEnabled;
+  const btn = event.currentTarget;
+  btn.classList.toggle('blue-active');
+  document.getElementById('audioViz').classList.toggle('show', audioEnabled);
+  if(audioEnabled){
+    setupAudioViz();
+    showToast('Audio effects ON', 'success');
+  } else {
+    showToast('Audio effects OFF', 'info');
+  }
+}
+function playSound(type){
+  if(!audioEnabled) return;
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    if(type === 'correct'){
+      osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+      osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+      osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.4);
+    } else if(type === 'wrong'){
+      osc.frequency.setValueAtTime(200, ctx.currentTime);
+      osc.frequency.setValueAtTime(150, ctx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.3);
+    }
+  }catch(e){}
+}
+function setupAudioViz(){
+  const viz = document.getElementById('audioViz');
+  viz.innerHTML = '';
+  for(let i = 0; i < 40; i++){
+    const bar = document.createElement('div');
+    bar.className = 'viz-bar';
+    bar.style.height = '5px';
+    viz.appendChild(bar);
+  }
+  animateViz();
+}
+function animateViz(){
+  if(!audioEnabled) return;
+  const bars = document.querySelectorAll('.viz-bar');
+  bars.forEach(bar => {
+    bar.style.height = (Math.random() * 50 + 5) + 'px';
+  });
+  setTimeout(animateViz, 150);
+}
+
+// ============ VISUAL EFFECTS ============
+function toggleVisual(){
+  visualEnabled = !visualEnabled;
+  const btn = event.currentTarget;
+  btn.classList.toggle('blue-active');
+  showToast(visualEnabled ? 'Visual effects ON' : 'Visual effects OFF', 'info');
+}
+
+// ============ CELEBRATION ============
+function celebrate(msg){
+  const cel = document.getElementById('celebration');
+  document.getElementById('celebrationMsg').textContent = msg;
+  cel.classList.add('show');
+  for(let i = 0; i < 50; i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = ['#ffd23f','#ff7a18','#ff3b3b','#00d4ff','#b026ff','#00ff88'][Math.floor(Math.random()*6)];
+    c.style.animationDelay = Math.random() * 0.5 + 's';
+    c.style.animationDuration = (Math.random() * 2 + 2) + 's';
+    document.getElementById('celebration').appendChild(c);
+    setTimeout(()=>c.remove(), 4000);
+  }
+  setTimeout(()=>cel.classList.remove('show'), 2000);
+}
+
+// ============ END QUIZ ============
+function endQuiz(){
+  const answered = Object.keys(userAnswers).length;
+  if(answered === 0){
+    showToast('No questions answered yet!', 'error');
+    return;
+  }
+  let correct = 0, wrong = 0;
+  for(let i in userAnswers){
+    if(userAnswers[i] === QUESTIONS[i].ans) correct++;
+    else wrong++;
+  }
+  const acc = Math.round(correct/answered*100);
+  
+  document.querySelector('.main-grid').style.display = 'none';
+  document.querySelector('.control-panel').style.display = 'none';
+  document.getElementById('resultsScreen').classList.add('show');
+  document.getElementById('resCorrect').textContent = correct;
+  document.getElementById('resWrong').textContent = wrong;
+  document.getElementById('resAcc').textContent = acc + '%';
+  document.getElementById('resultsScore').textContent = `${correct}/${answered}`;
+  
+  let title = 'Quiz Complete!';
+  let msg = '';
+  if(acc >= 90){ title = 'OUTSTANDING!'; msg = 'You are a true OB-GYN champion! 🏆'; }
+  else if(acc >= 75){ title = 'GREAT JOB!'; msg = 'Solid knowledge — keep it up! 🌟'; }
+  else if(acc >= 50){ title = 'GOOD EFFORT!'; msg = 'Review the rationales and try again. 📚'; }
+  else { title = 'KEEP LEARNING!'; msg = 'Use the tutorial and retest features. 💪'; }
+  document.getElementById('resultsTitle').textContent = title;
+  document.getElementById('resultsMsg').textContent = msg;
+  
+  if(acc >= 75 && visualEnabled) celebrate('COMPLETE!');
+  playSound('correct');
+  
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ============ RETEST WRONG ============
+function retestWrong(){
+  const wrongIds = [];
+  for(let i in userAnswers){
+    if(userAnswers[i] !== QUESTIONS[i].ans) wrongIds.push(parseInt(i));
+  }
+  if(wrongIds.length === 0){
+    showToast('No wrong answers to retest! Perfect score! 🎉', 'success');
+    return;
+  }
+  questionOrder = wrongIds;
+  userAnswers = {};
+  currentIdx = 0;
+  document.getElementById('resultsScreen').classList.remove('show');
+  document.querySelector('.main-grid').style.display = '';
+  document.querySelector('.control-panel').style.display = '';
+  document.getElementById('statTotal').textContent = wrongIds.length;
+  renderQuestion();
+  showToast(`Retesting ${wrongIds.length} wrong answers. Good luck!`, 'info');
+}
+
+// ============ RESET ============
+function resetQuiz(){
+  userAnswers = {};
+  currentIdx = 0;
+  questionOrder = [...Array(TOTAL_QUESTIONS).keys()];
+  isShuffled = false;
+  xp = 0; streak = 0; combo = 1;
+  document.getElementById('resultsScreen').classList.remove('show');
+  document.querySelector('.main-grid').style.display = '';
+  document.querySelector('.control-panel').style.display = '';
+  document.getElementById('statTotal').textContent = TOTAL_QUESTIONS;
+  renderQuestion();
+  updateHUD();
+  showToast('Quiz reset! ' + TOTAL_QUESTIONS + ' questions ready.', 'info');
+}
+
+// ============ TOAST ============
+function showToast(msg, type='info'){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ============ ACHIEVEMENTS ============
+function renderAchievements(){
+  const grid = document.getElementById('achvGrid');
+  grid.innerHTML = '';
+  achievements.forEach(a => {
+    const el = document.createElement('div');
+    el.className = 'achv' + (a.unlocked ? ' unlocked' : '');
+    el.innerHTML = `<i class="fa-solid ${a.icon}"></i><div class="achv-tooltip">${a.name}</div>`;
+    grid.appendChild(el);
+  });
+}
+function unlockAchievement(id){
+  const a = achievements.find(x => x.id === id);
+  if(a && !a.unlocked){
+    a.unlocked = true;
+    renderAchievements();
+    showToast(`🏆 Achievement Unlocked: ${a.name}!`, 'success');
+    if(visualEnabled) playSound('correct');
+  }
+}
+function checkAchievements(){
+  const answered = Object.keys(userAnswers).length;
+  const correct = Object.values(userAnswers).filter((v,i) => {
+    const realIdx = Object.keys(userAnswers)[i];
+    return v === QUESTIONS[realIdx].ans;
+  }).length;
+  
+  if(answered >= 1) unlockAchievement('first');
+  if(streak >= 3) unlockAchievement('streak3');
+  if(streak >= 5) unlockAchievement('streak5');
+  if(streak >= 10) unlockAchievement('streak10');
+  if(correct >= 50) unlockAchievement('correct50');
+  if(correct >= 100) unlockAchievement('correct100');
+  if(stressEnabled && answered >= 5) unlockAchievement('speed');
+  if(answered >= 50) unlockAchievement('scholar');
+}
+
+// ============ BACKGROUND SELECTOR ============
+function renderBackgroundSelector(){
+  const sel = document.getElementById('bgSelector');
+  const names = ['Aurora','Particles','Grid','Neural','Stars','Blobs','Rings','Fireflies','Matrix','Nebula'];
+  sel.innerHTML = '';
+  for(let i = 0; i < 10; i++){
+    const t = document.createElement('div');
+    t.className = 'bg-thumb' + (i === 0 ? ' active' : '');
+    t.dataset.bg = i;
+    const colors = ['linear-gradient(135deg,#ff3b3b,#00d4ff)','linear-gradient(135deg,#00d4ff,#b026ff)','linear-gradient(135deg,#0a0e1a,#00d4ff)','linear-gradient(135deg,#b026ff,#00ff88)','linear-gradient(135deg,#1b1426,#ffd23f)','linear-gradient(135deg,#ff7a18,#0066ff)','linear-gradient(135deg,#ff3b3b,#00d4ff)','linear-gradient(135deg,#00ff88,#ffd23f)','linear-gradient(135deg,#00ff00,#000)','linear-gradient(135deg,#b026ff,#ff7a18,#00d4ff)'];
+    t.style.background = colors[i];
+    t.innerHTML = `<span>${names[i]}</span>`;
+    t.onclick = () => switchBackground(i);
+    sel.appendChild(t);
+  }
+}
+function switchBackground(idx){
+  document.querySelectorAll('.bg-layer').forEach(l => l.classList.remove('active'));
+  document.querySelectorAll('.bg-thumb').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.bg-layer[data-bg="${idx}"]`).classList.add('active');
+  document.querySelector(`.bg-thumb[data-bg="${idx}"]`).classList.add('active');
+  initCanvasBackground(idx);
+}
+
+// ============ CANVAS BACKGROUNDS ============
+function initBackgrounds(){
+  initCanvasBackground(1);
+  initCanvasBackground(3);
+  initCanvasBackground(4);
+  initCanvasBackground(7);
+  initCanvasBackground(8);
+}
+function initCanvasBackground(idx){
+  const canvas = document.querySelector(`.bg-layer[data-bg="${idx}"] canvas`);
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+  resize();
+  window.addEventListener('resize', resize);
+  
+  if(idx === 1){
+    const particles = Array.from({length:80},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*0.5,vy:(Math.random()-0.5)*0.5,r:Math.random()*3+1,c:['#ff3b3b','#ff7a18','#00d4ff','#b026ff'][Math.floor(Math.random()*4)]}));
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+      particles.forEach(p=>{
+        p.x+=p.vx;p.y+=p.vy;
+        if(p.x<0||p.x>W)p.vx*=-1;
+        if(p.y<0||p.y>H)p.vy*=-1;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle=p.c;
+        ctx.shadowBlur=15;ctx.shadowColor=p.c;
+        ctx.fill();
+      });
+      for(let i=0;i<particles.length;i++){
+        for(let j=i+1;j<particles.length;j++){
+          const d=Math.hypot(particles[i].x-particles[j].x,particles[i].y-particles[j].y);
+          if(d<120){
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x,particles[i].y);
+            ctx.lineTo(particles[j].x,particles[j].y);
+            ctx.strokeStyle='rgba(0,212,255,'+(1-d/120)*0.2+')';
+            ctx.lineWidth=1;
+            ctx.shadowBlur=0;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+  if(idx === 3){
+    const nodes = Array.from({length:40},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3}));
+    function draw(){
+      ctx.fillStyle='rgba(13,10,26,0.1)';
+      ctx.fillRect(0,0,W,H);
+      nodes.forEach(n=>{
+        n.x+=n.vx;n.y+=n.vy;
+        if(n.x<0||n.x>W)n.vx*=-1;
+        if(n.y<0||n.y>H)n.vy*=-1;
+      });
+      for(let i=0;i<nodes.length;i++){
+        for(let j=i+1;j<nodes.length;j++){
+          const d=Math.hypot(nodes[i].x-nodes[j].x,nodes[i].y-nodes[j].y);
+          if(d<150){
+            ctx.beginPath();
+            ctx.moveTo(nodes[i].x,nodes[i].y);
+            ctx.lineTo(nodes[j].x,nodes[j].y);
+            ctx.strokeStyle='rgba(176,38,255,'+(1-d/150)*0.3+')';
+            ctx.stroke();
+          }
+        }
+      }
+      nodes.forEach(n=>{
+        ctx.beginPath();
+        ctx.arc(n.x,n.y,2,0,Math.PI*2);
+        ctx.fillStyle='#b026ff';
+        ctx.shadowBlur=10;ctx.shadowColor='#b026ff';
+        ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+  if(idx === 4){
+    const stars = Array.from({length:200},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.random()*3,o:Math.random()}));
+    function draw(){
+      ctx.fillStyle='rgba(10,14,26,0.3)';
+      ctx.fillRect(0,0,W,H);
+      stars.forEach(s=>{
+        s.o += (Math.random()-0.5)*0.05;
+        s.o = Math.max(0.2, Math.min(1, s.o));
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.z*0.8,0,Math.PI*2);
+        ctx.fillStyle='rgba(255,255,255,'+s.o+')';
+        ctx.shadowBlur=5;ctx.shadowColor='#fff';
+        ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+  if(idx === 7){
+    const flies = Array.from({length:60},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*1,vy:(Math.random()-0.5)*1,p:Math.random()*Math.PI*2,c:['#00ff88','#ffd23f','#ff7a18'][Math.floor(Math.random()*3)]}));
+    function draw(){
+      ctx.fillStyle='rgba(10,26,14,0.1)';
+      ctx.fillRect(0,0,W,H);
+      flies.forEach(f=>{
+        f.x+=f.vx;f.y+=f.vy;f.p+=0.05;
+        if(f.x<0||f.x>W)f.vx*=-1;
+        if(f.y<0||f.y>H)f.vy*=-1;
+        const glow = (Math.sin(f.p)+1)/2;
+        ctx.beginPath();
+        ctx.arc(f.x,f.y,3+glow*3,0,Math.PI*2);
+        ctx.fillStyle=f.c;
+        ctx.shadowBlur=20;ctx.shadowColor=f.c;
+        ctx.globalAlpha=glow;
+        ctx.fill();
+        ctx.globalAlpha=1;
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+  if(idx === 8){
+    const fontSize = 14;
+    const cols = Math.floor(W/fontSize);
+    const drops = Array(cols).fill(1);
+    const chars = 'アァイィウヴエカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲ0123456789';
+    function draw(){
+      ctx.fillStyle='rgba(0,0,0,0.05)';
+      ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#00ff00';
+      ctx.font=fontSize+'px monospace';
+      for(let i=0;i<drops.length;i++){
+        const ch = chars[Math.floor(Math.random()*chars.length)];
+        ctx.fillText(ch,i*fontSize,drops[i]*fontSize);
+        if(drops[i]*fontSize>H && Math.random()>0.975) drops[i]=0;
+        drops[i]++;
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+}
+
+// ============ POMODORO ============
+let pomoInterval = null;
+let pomoTotal = 25*60;
+let pomoRemaining = 25*60;
+let pomoMode = 'focus';
+
+function pomoStart(){
+  if(pomoInterval) return;
+  pomoInterval = setInterval(()=>{
+    pomoRemaining--;
+    if(pomoRemaining <= 0){
+      pomoPause();
+      showToast('Pomodoro complete! Take a break.', 'success');
+      playSound('correct');
+      pomoRemaining = pomoTotal;
+    }
+    updatePomoDisplay();
+  }, 1000);
+  updatePomoDisplay();
+}
+function pomoPause(){
+  if(pomoInterval){clearInterval(pomoInterval);pomoInterval=null}
+}
+function pomoReset(){
+  pomoPause();
+  pomoRemaining = pomoTotal;
+  updatePomoDisplay();
+}
+function pomoSetMode(mode, mins, label){
+  pomoPause();
+  pomoMode = mode;
+  pomoTotal = mins*60;
+  pomoRemaining = mins*60;
+  document.getElementById('pomoLabel').textContent = label;
+  document.querySelectorAll('.pomo-mode').forEach(m=>m.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  updatePomoDisplay();
+}
+function updatePomoDisplay(){
+  const m = Math.floor(pomoRemaining/60);
+  const s = pomoRemaining%60;
+  document.getElementById('pomoTime').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const fireCirc = 2*Math.PI*88;
+  const firePct = 1 - pomoRemaining/pomoTotal;
+  document.getElementById('ringFire').setAttribute('stroke-dashoffset', fireCirc * firePct);
+  const iceCirc = 2*Math.PI*76;
+  document.getElementById('ringIce').setAttribute('stroke-dashoffset', iceCirc * (1-firePct));
+}
+
+// ============ KEYBOARD SHORTCUTS ============
+document.addEventListener('keydown', e => {
+  if(e.key === 'f' || e.key === 'F') toggleFullscreen();
+  if(e.key === 's' || e.key === 'S') shuffleQuestions();
+  if(e.key === ' ' && document.activeElement.tagName !== 'BUTTON'){e.preventDefault();nextQuestion()}
+  if(e.key === 'ArrowRight') nextQuestion();
+  if(e.key === 'ArrowLeft') prevQuestion();
+  if(e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4'){
+    const idx = parseInt(e.key)-1;
+    const opts = document.querySelectorAll('.option');
+    if(opts[idx]) opts[idx].click();
+  }
+});
+
+// Initialize on load
+window.onload = function() {
+  initApp();
+  updatePomoDisplay();
+};
+</script>
+</body>
+</html>
